@@ -1,0 +1,427 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../shared/models/exam_model.dart';
+import '../../shared/models/exam_attempt_model.dart';
+import '../../shared/models/attempt_answer_model.dart';
+import '../../shared/models/profile_model.dart';
+import '../../shared/widgets/status_badge.dart';
+
+class SupabaseService {
+  final SupabaseClient _client;
+  SupabaseService(this._client);
+
+  // ── Exams ─────────────────────────────────────────────────────────────────
+
+  Future<List<ExamModel>> fetchExams() async {
+    final data = await _client
+        .from('exams')
+        .select('*, profiles!teacher_id(name), questions(*, question_options(*))')
+        .order('created_at', ascending: false);
+    return (data as List)
+        .map((e) => ExamModel.fromJson(_normalizeExam(e as Map<String, dynamic>)))
+        .toList();
+  }
+
+  Future<void> updateExamStatus(String examId, ExamStatus status) async {
+    await _client.from('exams').update({
+      'status': status.name,
+      if (status == ExamStatus.published)
+        'published_at': DateTime.now().toIso8601String(),
+    }).eq('id', examId);
+  }
+
+  Future<ExamModel> createExam({
+    required String teacherId,
+    required String title,
+    required String description,
+    required int durationMinutes,
+    required ExamStatus status,
+    required List<Map<String, dynamic>> questions,
+    required bool shuffleQuestions,
+    required int maxAttempts,
+    required double negativeMarksPerWrong,
+    DateTime? scheduledStart,
+    DateTime? scheduledEnd,
+  }) async {
+    final int totalMarks =
+        questions.fold(0, (sum, q) => sum + (q['marks'] as int));
+
+    final examRow = await _client.from('exams').insert({
+      'teacher_id': teacherId,
+      'title': title,
+      'description': description,
+      'duration_minutes': durationMinutes,
+      'status': status.name,
+      'question_count': questions.length,
+      'total_marks': totalMarks,
+      'shuffle_questions': shuffleQuestions,
+      'max_attempts': maxAttempts,
+      'negative_marks_per_wrong': negativeMarksPerWrong,
+      if (scheduledStart != null) 'scheduled_start': scheduledStart.toIso8601String(),
+      if (scheduledEnd != null) 'scheduled_end': scheduledEnd.toIso8601String(),
+      if (status == ExamStatus.published)
+        'published_at': DateTime.now().toIso8601String(),
+    }).select().single();
+
+    final examId = examRow['id'] as String;
+
+    for (int i = 0; i < questions.length; i++) {
+      final q = questions[i];
+      final qRow = await _client.from('questions').insert({
+        'exam_id': examId,
+        'text': q['text'] as String,
+        'marks': q['marks'] as int,
+        'order_index': i,
+      }).select().single();
+
+      final qId = qRow['id'] as String;
+      final opts = (q['options'] as List).cast<Map<String, dynamic>>();
+
+      await _client.from('question_options').insert(
+        opts.asMap().entries.map((e) => {
+          'question_id': qId,
+          'text': e.value['text'] as String,
+          'order_index': e.key,
+          'is_correct': e.value['isCorrect'] as bool? ?? false,
+        }).toList(),
+      );
+    }
+
+    final full = await _client
+        .from('exams')
+        .select('*, profiles!teacher_id(name), questions(*, question_options(*))')
+        .eq('id', examId)
+        .single();
+
+    return ExamModel.fromJson(_normalizeExam(full));
+  }
+
+  Future<ExamModel> updateExam({
+    required String examId,
+    required String title,
+    required String description,
+    required int durationMinutes,
+    required ExamStatus status,
+    required List<Map<String, dynamic>> questions,
+    required bool shuffleQuestions,
+    required int maxAttempts,
+    required double negativeMarksPerWrong,
+    DateTime? scheduledStart,
+    DateTime? scheduledEnd,
+    bool clearScheduledStart = false,
+    bool clearScheduledEnd = false,
+  }) async {
+    final int totalMarks =
+        questions.fold(0, (sum, q) => sum + (q['marks'] as int));
+
+    await _client.from('exams').update({
+      'title': title,
+      'description': description,
+      'duration_minutes': durationMinutes,
+      'status': status.name,
+      'question_count': questions.length,
+      'total_marks': totalMarks,
+      'shuffle_questions': shuffleQuestions,
+      'max_attempts': maxAttempts,
+      'negative_marks_per_wrong': negativeMarksPerWrong,
+      'scheduled_start': clearScheduledStart ? null : scheduledStart?.toIso8601String(),
+      'scheduled_end': clearScheduledEnd ? null : scheduledEnd?.toIso8601String(),
+      if (status == ExamStatus.published)
+        'published_at': DateTime.now().toIso8601String(),
+    }).eq('id', examId);
+
+    // Replace all questions — delete and re-insert
+    await _client.from('questions').delete().eq('exam_id', examId);
+
+    for (int i = 0; i < questions.length; i++) {
+      final q = questions[i];
+      final qRow = await _client.from('questions').insert({
+        'exam_id': examId,
+        'text': q['text'] as String,
+        'marks': q['marks'] as int,
+        'order_index': i,
+      }).select().single();
+
+      final qId = qRow['id'] as String;
+      final opts = (q['options'] as List).cast<Map<String, dynamic>>();
+
+      await _client.from('question_options').insert(
+        opts.asMap().entries.map((e) => {
+          'question_id': qId,
+          'text': e.value['text'] as String,
+          'order_index': e.key,
+          'is_correct': e.value['isCorrect'] as bool? ?? false,
+        }).toList(),
+      );
+    }
+
+    final full = await _client
+        .from('exams')
+        .select('*, profiles!teacher_id(name), questions(*, question_options(*))')
+        .eq('id', examId)
+        .single();
+
+    return ExamModel.fromJson(_normalizeExam(full));
+  }
+
+  // ── Attempts ──────────────────────────────────────────────────────────────
+
+  /// Creates an in-progress attempt row when the student starts the exam.
+  /// Returns the new attempt's UUID.
+  Future<String> startAttempt({
+    required String examId,
+    required String studentId,
+    required DateTime startedAt,
+    required int maxAttempts,
+    DateTime? scheduledStart,
+    DateTime? scheduledEnd,
+  }) async {
+    // Return existing in-progress row to allow resuming.
+    final existing = await _client
+        .from('exam_attempts')
+        .select('id, status')
+        .eq('exam_id', examId)
+        .eq('student_id', studentId)
+        .eq('status', 'in_progress')
+        .maybeSingle();
+    if (existing != null) return existing['id'] as String;
+
+    // Enforce scheduling window.
+    final now = DateTime.now();
+    if (scheduledStart != null && now.isBefore(scheduledStart)) {
+      throw Exception('This exam has not started yet.');
+    }
+    if (scheduledEnd != null && now.isAfter(scheduledEnd)) {
+      throw Exception('This exam window has closed.');
+    }
+
+    // Enforce attempt limit if configured (maxAttempts > 0).
+    if (maxAttempts > 0) {
+      final countResult = await _client
+          .from('exam_attempts')
+          .select('id')
+          .eq('exam_id', examId)
+          .eq('student_id', studentId)
+          .eq('status', 'submitted');
+      final submittedCount = (countResult as List).length;
+      if (submittedCount >= maxAttempts) {
+        throw Exception(
+            'You have reached the maximum number of attempts for this exam.');
+      }
+    }
+
+    final row = await _client.from('exam_attempts').insert({
+      'exam_id': examId,
+      'student_id': studentId,
+      'status': 'in_progress',
+      'score': 0,
+      'total_marks': 0,
+      'percentage': 0.0,
+      'started_at': startedAt.toIso8601String(),
+    }).select('id').single();
+    return row['id'] as String;
+  }
+
+  /// Updates the existing in-progress row to submitted and inserts answers.
+  Future<ExamAttemptModel> finalizeAttempt({
+    required String attemptId,
+    required int score,
+    required int totalMarks,
+    required double percentage,
+    required List<AttemptAnswerModel> answers,
+  }) async {
+    await _client.from('exam_attempts').update({
+      'score': score,
+      'total_marks': totalMarks,
+      'percentage': percentage,
+      'status': 'submitted',
+      'submitted_at': DateTime.now().toIso8601String(),
+    }).eq('id', attemptId);
+
+    if (answers.isNotEmpty) {
+      // Delete any existing answers first so retries don't fail on duplicates.
+      await _client.from('attempt_answers').delete().eq('attempt_id', attemptId);
+      await _client.from('attempt_answers').insert(
+        answers.map((a) => {
+          'attempt_id': attemptId,
+          'question_id': a.questionId,
+          'selected_option_id': a.selectedOptionId,
+          'is_correct': a.isCorrect,
+          'marks_obtained': a.marksObtained,
+        }).toList(),
+      );
+    }
+
+    final full = await _client
+        .from('exam_attempts')
+        .select('*, attempt_answers(*)')
+        .eq('id', attemptId)
+        .single();
+
+    return ExamAttemptModel.fromJson(_normalizeAttempt(full));
+  }
+
+  Future<List<ExamAttemptModel>> fetchAttempts(String studentId) async {
+    final data = await _client
+        .from('exam_attempts')
+        .select('*, attempt_answers(*)')
+        .eq('student_id', studentId)
+        .order('started_at', ascending: false);
+    return (data as List)
+        .map((a) => ExamAttemptModel.fromJson(
+            _normalizeAttempt(a as Map<String, dynamic>)))
+        .toList();
+  }
+
+  Future<ExamAttemptModel> submitAttempt({
+    required String examId,
+    required String studentId,
+    required int score,
+    required int totalMarks,
+    required double percentage,
+    required List<AttemptAnswerModel> answers,
+    required DateTime startedAt,
+  }) async {
+    final attemptRow = await _client.from('exam_attempts').insert({
+      'exam_id': examId,
+      'student_id': studentId,
+      'score': score,
+      'total_marks': totalMarks,
+      'percentage': percentage,
+      'status': 'submitted',
+      'started_at': startedAt.toIso8601String(),
+      'submitted_at': DateTime.now().toIso8601String(),
+    }).select().single();
+
+    final attemptId = attemptRow['id'] as String;
+
+    if (answers.isNotEmpty) {
+      await _client.from('attempt_answers').insert(
+        answers.map((a) => {
+          'attempt_id': attemptId,
+          'question_id': a.questionId,
+          'selected_option_id': a.selectedOptionId,
+          'is_correct': a.isCorrect,
+          'marks_obtained': a.marksObtained,
+        }).toList(),
+      );
+    }
+
+    final full = await _client
+        .from('exam_attempts')
+        .select('*, attempt_answers(*)')
+        .eq('id', attemptId)
+        .single();
+
+    return ExamAttemptModel.fromJson(_normalizeAttempt(full));
+  }
+
+  Future<ExamModel> duplicateExam(ExamModel source) async {
+    final examRow = await _client.from('exams').insert({
+      'teacher_id': source.teacherId,
+      'title': '${source.title} (Copy)',
+      'description': source.description,
+      'duration_minutes': source.durationMinutes,
+      'status': ExamStatus.draft.name,
+      'question_count': source.questionCount,
+      'total_marks': source.totalMarks,
+      'shuffle_questions': source.shuffleQuestions,
+      'max_attempts': source.maxAttempts,
+      'negative_marks_per_wrong': source.negativeMarksPerWrong,
+    }).select().single();
+
+    final newExamId = examRow['id'] as String;
+
+    for (int i = 0; i < source.questions.length; i++) {
+      final q = source.questions[i];
+      final qRow = await _client.from('questions').insert({
+        'exam_id': newExamId,
+        'text': q.text,
+        'marks': q.marks,
+        'order_index': i,
+      }).select().single();
+
+      final qId = qRow['id'] as String;
+      if (q.options.isNotEmpty) {
+        await _client.from('question_options').insert(
+          q.options.asMap().entries.map((e) => {
+            'question_id': qId,
+            'text': e.value.text,
+            'order_index': e.key,
+            'is_correct': e.value.isCorrect,
+          }).toList(),
+        );
+      }
+    }
+
+    final full = await _client
+        .from('exams')
+        .select('*, profiles!teacher_id(name), questions(*, question_options(*))')
+        .eq('id', newExamId)
+        .single();
+
+    return ExamModel.fromJson(_normalizeExam(full));
+  }
+
+  // ── Profiles ──────────────────────────────────────────────────────────────
+
+  Future<void> updateThemeMode(String userId, String themeMode) async {
+    await _client
+        .from('profiles')
+        .update({'theme_mode': themeMode})
+        .eq('id', userId);
+  }
+
+  Future<Map<String, String>> fetchStudentNames(List<String> studentIds) async {
+    if (studentIds.isEmpty) return {};
+    final data = await _client
+        .from('profiles')
+        .select('id, name')
+        .inFilter('id', studentIds);
+    return {for (final row in data) row['id'] as String: row['name'] as String};
+  }
+
+  Future<List<ProfileModel>> fetchAllProfiles() async {
+    final data = await _client
+        .from('profiles')
+        .select()
+        .order('created_at', ascending: false);
+    return (data as List)
+        .map((j) => ProfileModel.fromJson(j as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> inviteTeacher({
+    required String name,
+    required String email,
+  }) async {
+    final response = await _client.functions.invoke(
+      'invite-teacher',
+      body: {'name': name, 'email': email},
+    );
+    if (response.status != 200) {
+      final msg =
+          (response.data as Map<String, dynamic>?)?['error'] ??
+          'Failed to invite teacher';
+      throw Exception(msg);
+    }
+  }
+
+  // ── Normalization ─────────────────────────────────────────────────────────
+
+  Map<String, dynamic> _normalizeExam(Map<String, dynamic> data) {
+    final questions = (data['questions'] as List? ?? []).map((q) {
+      final qMap = q as Map<String, dynamic>;
+      return {...qMap, 'options': qMap['question_options'] ?? []};
+    }).toList();
+    return {...data, 'questions': questions};
+  }
+
+  Map<String, dynamic> _normalizeAttempt(Map<String, dynamic> data) {
+    return {...data, 'answers': data['attempt_answers'] ?? []};
+  }
+}
+
+final supabaseServiceProvider = Provider<SupabaseService>(
+  (ref) => SupabaseService(Supabase.instance.client),
+);
