@@ -9,6 +9,7 @@ class ProfileModel {
   final DateTime createdAt;
   final String themeMode;
   final bool mustChangePassword;
+  final String? orgId;
 
   const ProfileModel({
     required this.id,
@@ -19,6 +20,7 @@ class ProfileModel {
     required this.createdAt,
     this.themeMode = 'light',
     this.mustChangePassword = false,
+    this.orgId,
   });
 
   factory ProfileModel.dummyStudent() => ProfileModel(
@@ -50,6 +52,7 @@ class ProfileModel {
         createdAt: DateTime.parse(json['created_at'] as String),
         themeMode: json['theme_mode'] as String? ?? 'light',
         mustChangePassword: json['must_change_password'] as bool? ?? false,
+        orgId: json['org_id'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -61,6 +64,7 @@ class ProfileModel {
         'created_at': createdAt.toIso8601String(),
         'theme_mode': themeMode,
         'must_change_password': mustChangePassword,
+        'org_id': orgId,
       };
 
   ProfileModel copyWith({
@@ -72,6 +76,7 @@ class ProfileModel {
     DateTime? createdAt,
     String? themeMode,
     bool? mustChangePassword,
+    String? orgId,
   }) =>
       ProfileModel(
         id: id ?? this.id,
@@ -82,5 +87,6 @@ class ProfileModel {
         createdAt: createdAt ?? this.createdAt,
         themeMode: themeMode ?? this.themeMode,
         mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+        orgId: orgId ?? this.orgId,
       );
 }

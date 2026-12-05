@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../shared/models/class_model.dart';
+import '../../shared/models/organisation_model.dart';
 import '../../shared/models/exam_model.dart';
 import '../../shared/models/exam_attempt_model.dart';
 import '../../shared/models/attempt_answer_model.dart';
@@ -42,6 +44,11 @@ class SupabaseService {
     required double negativeMarksPerWrong,
     DateTime? scheduledStart,
     DateTime? scheduledEnd,
+    int passThreshold = 70,
+    String? classId,
+    int? questionPoolSize,
+    String resultReleaseMode = 'immediate',
+    DateTime? resultReleasedAt,
   }) async {
     final int totalMarks =
         questions.fold(0, (sum, q) => sum + (q['marks'] as int));
@@ -57,8 +64,13 @@ class SupabaseService {
       'shuffle_questions': shuffleQuestions,
       'max_attempts': maxAttempts,
       'negative_marks_per_wrong': negativeMarksPerWrong,
+      'pass_threshold': passThreshold,
       if (scheduledStart != null) 'scheduled_start': scheduledStart.toIso8601String(),
       if (scheduledEnd != null) 'scheduled_end': scheduledEnd.toIso8601String(),
+      'class_id': classId,
+      'question_pool_size': questionPoolSize,
+      'result_release_mode': resultReleaseMode,
+      'result_released_at': resultReleasedAt?.toIso8601String(),
       if (status == ExamStatus.published)
         'published_at': DateTime.now().toIso8601String(),
     }).select().single();
@@ -108,8 +120,16 @@ class SupabaseService {
     required double negativeMarksPerWrong,
     DateTime? scheduledStart,
     DateTime? scheduledEnd,
+    int passThreshold = 70,
+    String? classId,
+    int? questionPoolSize,
+    String resultReleaseMode = 'immediate',
+    DateTime? resultReleasedAt,
     bool clearScheduledStart = false,
     bool clearScheduledEnd = false,
+    bool clearClassId = false,
+    bool clearQuestionPoolSize = false,
+    bool clearResultReleasedAt = false,
   }) async {
     final int totalMarks =
         questions.fold(0, (sum, q) => sum + (q['marks'] as int));
@@ -124,8 +144,13 @@ class SupabaseService {
       'shuffle_questions': shuffleQuestions,
       'max_attempts': maxAttempts,
       'negative_marks_per_wrong': negativeMarksPerWrong,
+      'pass_threshold': passThreshold,
       'scheduled_start': clearScheduledStart ? null : scheduledStart?.toIso8601String(),
       'scheduled_end': clearScheduledEnd ? null : scheduledEnd?.toIso8601String(),
+      'class_id': clearClassId ? null : classId,
+      'question_pool_size': clearQuestionPoolSize ? null : questionPoolSize,
+      'result_release_mode': resultReleaseMode,
+      'result_released_at': clearResultReleasedAt ? null : resultReleasedAt?.toIso8601String(),
       if (status == ExamStatus.published)
         'published_at': DateTime.now().toIso8601String(),
     }).eq('id', examId);
@@ -394,10 +419,11 @@ class SupabaseService {
   Future<void> inviteTeacher({
     required String name,
     required String email,
+    required String orgId,
   }) async {
     final response = await _client.functions.invoke(
       'invite-teacher',
-      body: {'name': name, 'email': email},
+      body: {'name': name, 'email': email, 'org_id': orgId},
     );
     if (response.status != 200) {
       final msg =
@@ -405,6 +431,81 @@ class SupabaseService {
           'Failed to invite teacher';
       throw Exception(msg);
     }
+  }
+
+  Future<void> publishResults(String examId) async {
+    await _client.from('exams').update({
+      'result_released_at': DateTime.now().toIso8601String(),
+    }).eq('id', examId);
+  }
+
+  // ── Classes ───────────────────────────────────────────────────────────────
+
+  Future<List<ClassModel>> fetchClasses() async {
+    final data = await _client
+        .from('classes')
+        .select('*, class_members(user_id, profiles!user_id(id, name, role, email))')
+        .order('created_at', ascending: false);
+    return (data as List)
+        .map((c) => _classFromRow(c as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<ClassModel> fetchClass(String classId) async {
+    final data = await _client
+        .from('classes')
+        .select('*, class_members(user_id, profiles!user_id(id, name, role, email))')
+        .eq('id', classId)
+        .single();
+    return _classFromRow(data);
+  }
+
+  Future<ClassModel> createClass(String name, String createdBy) async {
+    final row = await _client.from('classes').insert({
+      'name': name,
+      'created_by': createdBy,
+    }).select().single();
+    return ClassModel.fromJson(row);
+  }
+
+  Future<void> updateClassName(String classId, String name) async {
+    await _client.from('classes').update({'name': name}).eq('id', classId);
+  }
+
+  Future<void> deleteClass(String classId) async {
+    await _client.from('classes').delete().eq('id', classId);
+  }
+
+  Future<void> addClassMember(String classId, String userId) async {
+    await _client.from('class_members').insert({
+      'class_id': classId,
+      'user_id': userId,
+    });
+  }
+
+  Future<void> removeClassMember(String classId, String userId) async {
+    await _client
+        .from('class_members')
+        .delete()
+        .eq('class_id', classId)
+        .eq('user_id', userId);
+  }
+
+  ClassModel _classFromRow(Map<String, dynamic> data) {
+    final members = (data['class_members'] as List? ?? []);
+    final teachers = <ProfileModel>[];
+    final students = <ProfileModel>[];
+    for (final m in members) {
+      final p = (m as Map<String, dynamic>)['profiles'] as Map<String, dynamic>?;
+      if (p == null) continue;
+      final profile = ProfileModel.fromJson(p);
+      if (profile.role == UserRole.teacher) {
+        teachers.add(profile);
+      } else if (profile.role == UserRole.student) {
+        students.add(profile);
+      }
+    }
+    return ClassModel.fromJson(data, teachers: teachers, students: students);
   }
 
   // ── Normalization ─────────────────────────────────────────────────────────
@@ -419,6 +520,26 @@ class SupabaseService {
 
   Map<String, dynamic> _normalizeAttempt(Map<String, dynamic> data) {
     return {...data, 'answers': data['attempt_answers'] ?? []};
+  }
+
+  // ── Organisations ─────────────────────────────────────────────────────────
+
+  Future<OrganisationModel> fetchOrg() async {
+    final data = await _client
+        .from('organisations')
+        .select()
+        .single();
+    return OrganisationModel.fromJson(data);
+  }
+
+  Future<OrganisationModel> updateOrgName(String orgId, String name) async {
+    final data = await _client
+        .from('organisations')
+        .update({'name': name})
+        .eq('id', orgId)
+        .select()
+        .single();
+    return OrganisationModel.fromJson(data);
   }
 }
 

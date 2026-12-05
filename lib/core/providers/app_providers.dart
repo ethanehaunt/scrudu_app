@@ -1,11 +1,16 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../shared/models/class_model.dart';
+import '../../shared/models/organisation_model.dart';
 import '../../shared/models/profile_model.dart';
 import '../../shared/models/exam_model.dart';
 import '../../shared/models/exam_attempt_model.dart';
+import '../../shared/models/attempt_answer_model.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../services/supabase_service.dart';
+import '../services/offline_service.dart';
 
 // ── Supabase ───────────────────────────────────────────────────────────────
 
@@ -258,3 +263,155 @@ final studentProfilesProvider = Provider<List<ProfileModel>>((ref) {
           .toList() ??
       [];
 });
+
+// ── Connectivity ───────────────────────────────────────────────────────────
+
+final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) {
+  return Connectivity().onConnectivityChanged;
+});
+
+final isOnlineProvider = Provider<bool>((ref) {
+  final result = ref.watch(connectivityProvider).value;
+  if (result == null) return true; // assume online until known otherwise
+  return result.any((r) => r != ConnectivityResult.none);
+});
+
+// ── Offline Sync ───────────────────────────────────────────────────────────
+
+// Watches connectivity and syncs any pending offline submissions when back online.
+// Instantiate this provider early (e.g. in ScruduApp.build) to activate the listener.
+final offlineSyncProvider = Provider<void>((ref) {
+  ref.listen<AsyncValue<List<ConnectivityResult>>>(connectivityProvider,
+      (previous, next) async {
+    final wasOffline = previous?.value
+            ?.every((r) => r == ConnectivityResult.none) ??
+        false;
+    final isOnlineNow = next.value
+            ?.any((r) => r != ConnectivityResult.none) ??
+        false;
+
+    if (wasOffline && isOnlineNow) {
+      await _syncPending(ref);
+    }
+  });
+});
+
+// ── Classes ────────────────────────────────────────────────────────────────
+
+class ClassesNotifier extends AsyncNotifier<List<ClassModel>> {
+  @override
+  Future<List<ClassModel>> build() =>
+      ref.read(supabaseServiceProvider).fetchClasses();
+
+  Future<void> reload() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+        () => ref.read(supabaseServiceProvider).fetchClasses());
+  }
+
+  void addClass(ClassModel c) {
+    state = AsyncData([c, ...state.value ?? []]);
+  }
+
+  void replaceClass(ClassModel c) {
+    final current = state.value ?? [];
+    state = AsyncData(current.map((x) => x.id == c.id ? c : x).toList());
+  }
+
+  void removeClass(String id) {
+    final current = state.value ?? [];
+    state = AsyncData(current.where((x) => x.id != id).toList());
+  }
+}
+
+final classesProvider =
+    AsyncNotifierProvider<ClassesNotifier, List<ClassModel>>(
+        ClassesNotifier.new);
+
+final classesListProvider = Provider<List<ClassModel>>(
+  (ref) => ref.watch(classesProvider).value ?? [],
+);
+
+final classDetailProvider =
+    FutureProvider.family<ClassModel, String>((ref, classId) async {
+  return ref.read(supabaseServiceProvider).fetchClass(classId);
+});
+
+// ── Organisation ──────────────────────────────────────────────────────────────
+
+class OrgNotifier extends AsyncNotifier<OrganisationModel?> {
+  @override
+  Future<OrganisationModel?> build() async {
+    final user = ref.watch(currentUserProvider);
+    if (user.id.isEmpty || user.orgId == null) return null;
+    try {
+      return await ref.read(supabaseServiceProvider).fetchOrg();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> rename(String newName) async {
+    final current = state.value;
+    if (current == null) return;
+    final updated = await ref
+        .read(supabaseServiceProvider)
+        .updateOrgName(current.id, newName);
+    state = AsyncData(updated);
+  }
+}
+
+final orgProvider =
+    AsyncNotifierProvider<OrgNotifier, OrganisationModel?>(OrgNotifier.new);
+
+Future<void> _syncPending(Ref ref) async {
+  final pending = await OfflineService.getPending();
+  if (pending.isEmpty) return;
+
+  final service = ref.read(supabaseServiceProvider);
+  final student = ref.read(currentUserProvider);
+  if (student.id.isEmpty) return;
+
+  for (final sub in pending) {
+    try {
+      final answers = sub.answers.map((a) => AttemptAnswerModel(
+            id: '',
+            attemptId: '',
+            questionId: a['questionId'] as String,
+            selectedOptionId: a['selectedOptionId'] as String?,
+            isCorrect: a['isCorrect'] as bool,
+            marksObtained: a['marksObtained'] as int,
+          )).toList();
+
+      String attemptId = sub.attemptId;
+      if (attemptId.isEmpty) {
+        // startAttempt was never completed — create the row now
+        final exam = ref
+            .read(examsListProvider)
+            .where((e) => e.id == sub.examId)
+            .firstOrNull;
+        attemptId = await service.startAttempt(
+          examId: sub.examId,
+          studentId: sub.studentId,
+          startedAt: DateTime.parse(sub.submittedAt),
+          maxAttempts: exam?.maxAttempts ?? 0,
+          scheduledStart: exam?.scheduledStart,
+          scheduledEnd: exam?.scheduledEnd,
+        );
+      }
+
+      final saved = await service.finalizeAttempt(
+        attemptId: attemptId,
+        score: sub.score,
+        totalMarks: sub.totalMarks,
+        percentage: sub.percentage,
+        answers: answers,
+      );
+
+      ref.read(studentAttemptsProvider.notifier).addAttempt(saved);
+      await OfflineService.remove(sub.attemptId, sub.examId);
+    } catch (_) {
+      // Leave in queue to retry next time
+    }
+  }
+}

@@ -27,21 +27,30 @@ class QuestionDraftModel {
         correctIndex: correctIndex ?? this.correctIndex,
       );
 
-  bool get isValid =>
-      text.trim().isNotEmpty &&
-      options.every((o) => o.trim().isNotEmpty) &&
-      correctIndex >= 0 &&
-      correctIndex < options.length;
+  bool get isValid {
+    final filled = options.where((o) => o.trim().isNotEmpty).toList();
+    return text.trim().isNotEmpty &&
+        filled.length >= 2 &&
+        correctIndex >= 0 &&
+        correctIndex < options.length &&
+        options[correctIndex].trim().isNotEmpty;
+  }
 
-  // Convert to the map format expected by SupabaseService
-  Map<String, dynamic> toServiceMap() => {
-        'text': text.trim(),
-        'marks': marks,
-        'options': options.asMap().entries.map((e) => {
-              'text': e.value.trim(),
-              'isCorrect': e.key == correctIndex,
-            }).toList(),
-      };
+  // Convert to the map format expected by SupabaseService — empty options excluded
+  Map<String, dynamic> toServiceMap() {
+    final filledOpts = options.asMap().entries
+        .where((e) => e.value.trim().isNotEmpty)
+        .toList();
+    final correctText = options[correctIndex].trim();
+    return {
+      'text': text.trim(),
+      'marks': marks,
+      'options': filledOpts.map((e) => {
+            'text': e.value.trim(),
+            'isCorrect': e.value.trim() == correctText,
+          }).toList(),
+    };
+  }
 }
 
 // Draft state that flows across create-exam steps 1→2→3.
@@ -56,6 +65,11 @@ class CreateExamDraft {
   final double negativeMarksPerWrong;
   final DateTime? scheduledStart;
   final DateTime? scheduledEnd;
+  final int passThreshold;
+  final String? classId;
+  final int? questionPoolSize;
+  final String resultReleaseMode; // 'immediate' | 'scheduled'
+  final DateTime? resultReleasedAt;
 
   const CreateExamDraft({
     this.title = '',
@@ -68,6 +82,11 @@ class CreateExamDraft {
     this.negativeMarksPerWrong = 0,
     this.scheduledStart,
     this.scheduledEnd,
+    this.passThreshold = 70,
+    this.classId,
+    this.questionPoolSize,
+    this.resultReleaseMode = 'immediate',
+    this.resultReleasedAt,
   });
 
   CreateExamDraft copyWith({
@@ -81,8 +100,16 @@ class CreateExamDraft {
     double? negativeMarksPerWrong,
     DateTime? scheduledStart,
     DateTime? scheduledEnd,
+    int? passThreshold,
+    String? classId,
+    int? questionPoolSize,
+    String? resultReleaseMode,
+    DateTime? resultReleasedAt,
     bool clearScheduledStart = false,
     bool clearScheduledEnd = false,
+    bool clearClassId = false,
+    bool clearQuestionPoolSize = false,
+    bool clearResultReleasedAt = false,
   }) =>
       CreateExamDraft(
         title: title ?? this.title,
@@ -95,6 +122,11 @@ class CreateExamDraft {
         negativeMarksPerWrong: negativeMarksPerWrong ?? this.negativeMarksPerWrong,
         scheduledStart: clearScheduledStart ? null : (scheduledStart ?? this.scheduledStart),
         scheduledEnd: clearScheduledEnd ? null : (scheduledEnd ?? this.scheduledEnd),
+        passThreshold: passThreshold ?? this.passThreshold,
+        classId: clearClassId ? null : (classId ?? this.classId),
+        questionPoolSize: clearQuestionPoolSize ? null : (questionPoolSize ?? this.questionPoolSize),
+        resultReleaseMode: resultReleaseMode ?? this.resultReleaseMode,
+        resultReleasedAt: clearResultReleasedAt ? null : (resultReleasedAt ?? this.resultReleasedAt),
       );
 }
 

@@ -30,6 +30,7 @@ import '../../features/exam/screens/edit_exam_screen.dart';
 import '../../features/attempt/screens/exam_taking_screen.dart';
 import '../../features/attempt/screens/exam_submission_screen.dart';
 import '../../features/attempt/screens/exam_result_screen.dart';
+import '../../features/attempt/screens/exam_result_pending_screen.dart';
 import '../../features/attempt/screens/exam_review_screen.dart';
 
 // ── Results ───────────────────────────────────────────────────────────────
@@ -45,7 +46,10 @@ import '../../features/user/screens/change_password_screen.dart';
 import '../../features/admin/screens/admin_dashboard_screen.dart';
 import '../../features/admin/screens/admin_teacher_list_screen.dart';
 import '../../features/admin/screens/admin_student_list_screen.dart';
+import '../../features/admin/screens/admin_class_list_screen.dart';
+import '../../features/admin/screens/admin_class_detail_screen.dart';
 import '../../features/admin/screens/admin_profile_screen.dart';
+import '../../features/admin/screens/admin_org_screen.dart';
 
 // Route name constants
 class AppRoutes {
@@ -59,6 +63,7 @@ class AppRoutes {
   static const examTaking = '/exam-taking/:attemptId';
   static const examSubmission = '/exam-submission/:attemptId';
   static const examResult = '/exam-result/:attemptId';
+  static const examResultPending = '/exam-result-pending/:examId';
   static const examReview = '/exam-review/:attemptId';
   static const studentProgress = '/student-progress';
   static const studentProfile = '/student-profile';
@@ -80,13 +85,17 @@ class AppRoutes {
   static const adminDashboard = '/admin-dashboard';
   static const adminTeachers = '/admin-teachers';
   static const adminStudents = '/admin-students';
+  static const adminClasses = '/admin-classes';
+  static const adminOrg = '/admin-org';
   static const adminProfile = '/admin-profile';
 
   // Helpers for path params
+  static String adminClassDetailPath(String id) => '/admin-class/$id';
   static String studentExamDetailsPath(String id) => '/student-exam-details/$id';
   static String examTakingPath(String attemptId) => '/exam-taking/$attemptId';
   static String examSubmissionPath(String attemptId) => '/exam-submission/$attemptId';
   static String examResultPath(String attemptId) => '/exam-result/$attemptId';
+  static String examResultPendingPath(String examId) => '/exam-result-pending/$examId';
   static String examReviewPath(String attemptId) => '/exam-review/$attemptId';
   static String teacherExamDetailsPath(String id) => '/teacher-exam-details/$id';
   static String editExamPath(String id) => '/edit-exam/$id';
@@ -231,6 +240,12 @@ GoRouter buildAppRouter(Ref ref) {
         )),
       ),
       GoRoute(
+        path: AppRoutes.examResultPending,
+        pageBuilder: (ctx, state) => _fade(state, ExamResultPendingScreen(
+          examId: state.pathParameters['examId']!,
+        )),
+      ),
+      GoRoute(
         path: AppRoutes.examReview,
         pageBuilder: (ctx, state) => _fade(state, ExamReviewScreen(
           attemptId: state.pathParameters['attemptId']!,
@@ -338,6 +353,23 @@ GoRouter buildAppRouter(Ref ref) {
         path: AppRoutes.adminStudents,
         pageBuilder: (ctx, state) =>
             _fade(state, const AdminStudentListScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.adminClasses,
+        pageBuilder: (ctx, state) =>
+            _fade(state, const AdminClassListScreen()),
+      ),
+      GoRoute(
+        path: '/admin-class/:id',
+        pageBuilder: (ctx, state) => _fade(
+            state,
+            AdminClassDetailScreen(
+                classId: state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: AppRoutes.adminOrg,
+        pageBuilder: (ctx, state) =>
+            _fade(state, const AdminOrgScreen()),
       ),
       GoRoute(
         path: AppRoutes.adminProfile,

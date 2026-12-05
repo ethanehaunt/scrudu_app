@@ -94,14 +94,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String email,
     required String password,
     required UserRole role,
+    String? joinCode,
     required BuildContext context,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
+      final meta = <String, dynamic>{'name': name, 'role': role.name};
+      if (joinCode != null && joinCode.isNotEmpty) {
+        meta['join_code'] = joinCode;
+      }
       final response = await _supabase.auth.signUp(
         email: email,
         password: password,
-        data: {'name': name, 'role': role.name},
+        data: meta,
       );
       final userId = response.user?.id;
       if (userId == null) {

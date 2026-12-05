@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/services/offline_service.dart';
 import '../../../app/router/app_router.dart';
 import '../providers/exam_taking_provider.dart';
 import '../providers/exam_submission_provider.dart';
@@ -43,20 +44,77 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
 
   Future<void> _submit() async {
     setState(() => _isSubmitting = true);
+    final isOnline = ref.read(isOnlineProvider);
+
+    if (!isOnline) {
+      await _submitOffline();
+      return;
+    }
+
     try {
       final newAttemptId = await gradeAndSaveAttempt(ref);
       if (!mounted) return;
-      context.go(AppRoutes.examResultPath(newAttemptId));
+      final examId = _examIdFromAttempt(widget.attemptId);
+      final exams = ref.read(examsListProvider);
+      final exam = exams.where((e) => e.id == examId).firstOrNull;
+      if (exam != null && !exam.isResultVisible) {
+        context.go(AppRoutes.examResultPendingPath(examId));
+      } else {
+        context.go(AppRoutes.examResultPath(newAttemptId));
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Submission failed. Check your connection and try again.'),
+        const SnackBar(
+          content: Text('Submission failed. Check your connection and try again.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
     }
+  }
+
+  Future<void> _submitOffline() async {
+    try {
+      final pending = gradeLocally(ref);
+      await OfflineService.queue(pending);
+      ref.read(examSessionProvider.notifier).clearSession();
+      if (!mounted) return;
+      _showOfflineSuccess();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save offline. Please try again.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _showOfflineSuccess() {
+    final isDark = context.isDarkMode;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text('Saved Offline', style: AppTextStyles.h4(isDark: isDark)),
+        content: Text(
+          'Your answers have been saved on this device. They will be submitted automatically when you are back online.',
+          style: AppTextStyles.bodyMedium(isDark: isDark),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.go(AppRoutes.studentDashboard);
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

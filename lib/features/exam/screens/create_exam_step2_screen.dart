@@ -172,14 +172,17 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
             Expanded(
               child: ElevatedButton(
                 onPressed: () {
-                  final invalid = _questions.any(
-                    (q) => q.textCtrl.text.trim().isEmpty ||
-                        q.optionCtrls.any((c) => c.text.trim().isEmpty),
-                  );
+                  final invalid = _questions.any((q) {
+                    if (q.textCtrl.text.trim().isEmpty) return true;
+                    final filled = q.optionCtrls
+                        .where((c) => c.text.trim().isNotEmpty)
+                        .length;
+                    return filled < 2;
+                  });
                   if (invalid) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('All questions and options must be filled in.'),
+                        content: Text('Each question needs a question text and at least 2 options.'),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -193,7 +196,7 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                             marks: marksPerQ,
                             options: q.optionCtrls
                                 .map((c) => c.text.trim())
-                                .toList(),
+                                .toList(), // empty options filtered in toServiceMap
                             correctIndex: q.correctIndex,
                           ))
                       .toList();

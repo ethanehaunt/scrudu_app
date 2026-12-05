@@ -38,6 +38,26 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _publishResults(BuildContext context, WidgetRef ref, String id) async {
+    try {
+      await ref.read(supabaseServiceProvider).publishResults(id);
+      await ref.read(examsProvider.notifier).reload();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Results released to students'),
+              behavior: SnackBarBehavior.floating),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed: $e'), behavior: SnackBarBehavior.floating),
+        );
+      }
+    }
+  }
+
   Future<void> _updateStatus(BuildContext context, WidgetRef ref, String id, ExamStatus status) async {
     // Optimistic update locally first
     ref.read(examsProvider.notifier).updateStatusLocally(id, status);
@@ -214,7 +234,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
     }
 
     final examAttempts = allAttempts.where((a) => a.examId == examId).toList();
-    final passCount = examAttempts.where((a) => a.percentage >= 70).length;
+    final passCount = examAttempts.where((a) => a.percentage >= exam.passThreshold).length;
     final avgScore = examAttempts.isEmpty
         ? 0.0
         : examAttempts.fold<double>(0, (s, a) => s + a.percentage) /
@@ -353,6 +373,52 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                         ],
                       ],
                     ),
+                  // ── Release Results banner ────────────────────────────
+                  if (exam.resultReleaseMode == 'scheduled' && !exam.isResultVisible) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningLight.withValues(alpha: 0.08),
+                        borderRadius: AppRadius.mdRadius,
+                        border: Border.all(
+                            color: AppColors.warningLight.withValues(alpha: 0.4)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.lock_clock_outlined,
+                              color: AppColors.warningLight, size: 20),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Results are hidden from students',
+                                    style: AppTextStyles.bodySmall(isDark: isDark)
+                                        .copyWith(
+                                            color: AppColors.warningLight,
+                                            fontWeight: FontWeight.w600)),
+                                if (exam.resultReleasedAt != null)
+                                  Text(
+                                    'Scheduled: ${exam.resultReleasedAt!.day.toString().padLeft(2, '0')}/${exam.resultReleasedAt!.month.toString().padLeft(2, '0')}/${exam.resultReleasedAt!.year}',
+                                    style: AppTextStyles.labelSmall(isDark: isDark)
+                                        .copyWith(color: textSecondary),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _publishResults(context, ref, examId),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.warningLight,
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Text('Release Now'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.xl),
 
                   // ── Stats row ────────────────────────────────────────

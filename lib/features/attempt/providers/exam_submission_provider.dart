@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/services/offline_service.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../shared/models/exam_attempt_model.dart';
 import '../../../shared/models/attempt_answer_model.dart';
@@ -87,4 +88,55 @@ Future<String> gradeAndSaveAttempt(WidgetRef ref) async {
   ref.read(examSessionProvider.notifier).clearSession();
 
   return savedAttempt.id;
+}
+
+// Grades the current session locally (no Supabase calls) and returns a
+// PendingSubmission ready to be queued by OfflineService.
+PendingSubmission gradeLocally(WidgetRef ref) {
+  final session = ref.read(examSessionProvider);
+  if (session == null) throw StateError('No active exam session to grade.');
+
+  final exam = ref
+      .read(examsListProvider)
+      .firstWhere((e) => e.id == session.examId);
+  final student = ref.read(currentUserProvider);
+  final negMarks = exam.negativeMarksPerWrong;
+
+  double score = 0;
+  int totalMarks = 0;
+  final answers = <Map<String, dynamic>>[];
+
+  for (final q in exam.questions) {
+    final selectedId = session.answers[q.id];
+    final isCorrect = selectedId != null &&
+        q.options.any((o) => o.id == selectedId && o.isCorrect);
+    final isWrong = selectedId != null && !isCorrect;
+    final double marks = isCorrect
+        ? q.marks.toDouble()
+        : (isWrong ? -negMarks : 0.0);
+
+    score += marks;
+    totalMarks += q.marks;
+
+    answers.add({
+      'questionId': q.id,
+      'selectedOptionId': selectedId,
+      'isCorrect': isCorrect,
+      'marksObtained': marks.toInt(),
+    });
+  }
+
+  if (score < 0) score = 0;
+  final percentage = totalMarks > 0 ? (score / totalMarks) * 100.0 : 0.0;
+
+  return PendingSubmission(
+    examId: exam.id,
+    studentId: student.id,
+    attemptId: session.attemptId,
+    score: score.toInt(),
+    totalMarks: totalMarks,
+    percentage: percentage,
+    submittedAt: DateTime.now().toIso8601String(),
+    answers: answers,
+  );
 }

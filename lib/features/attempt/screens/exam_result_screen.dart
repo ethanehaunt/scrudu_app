@@ -43,8 +43,13 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
       final attempt = ref.read(studentAttemptsListProvider)
           .where((a) => a.id == widget.attemptId)
           .firstOrNull;
-      if (attempt != null && attempt.percentage >= 70) {
-        _confettiCtrl.forward();
+      if (attempt != null) {
+        final exams = ref.read(examsListProvider);
+        final exam = exams.where((e) => e.id == attempt.examId).firstOrNull;
+        final threshold = exam?.passThreshold ?? 70;
+        if (attempt.percentage >= threshold) {
+          _confettiCtrl.forward();
+        }
       }
     });
   }
@@ -70,7 +75,8 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
     }
 
     final exam = exams.where((e) => e.id == attempt.examId).firstOrNull;
-    final passed = attempt.percentage >= 70;
+    final threshold = exam?.passThreshold ?? 70;
+    final passed = attempt.percentage >= threshold;
 
     final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
@@ -188,7 +194,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                                 Text(
                                   passed
                                       ? 'Great work! You cleared the passing mark.'
-                                      : 'You need 70% to pass. Give it another try!',
+                                      : 'You need $threshold% to pass. Give it another try!',
                                   style: AppTextStyles.bodyMedium(isDark: isDark),
                                   textAlign: TextAlign.center,
                                 ),

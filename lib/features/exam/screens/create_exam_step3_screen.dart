@@ -40,6 +40,11 @@ class _CreateExamStep3ScreenState extends ConsumerState<CreateExamStep3Screen> {
             negativeMarksPerWrong: draft.negativeMarksPerWrong,
             scheduledStart: draft.scheduledStart,
             scheduledEnd: draft.scheduledEnd,
+            passThreshold: draft.passThreshold,
+            classId: draft.classId,
+            questionPoolSize: draft.questionPoolSize,
+            resultReleaseMode: draft.resultReleaseMode,
+            resultReleasedAt: draft.resultReleasedAt,
           );
       ref.read(examsProvider.notifier).addExam(exam);
       // Clear the draft

@@ -19,6 +19,17 @@ class ExamModel {
   final double negativeMarksPerWrong;
   final DateTime? scheduledStart;
   final DateTime? scheduledEnd;
+  final int passThreshold;
+  final String? classId;
+  final int? questionPoolSize;
+  final String resultReleaseMode; // 'immediate' | 'scheduled'
+  final DateTime? resultReleasedAt;
+
+  bool get isResultVisible {
+    if (resultReleaseMode == 'immediate') return true;
+    return resultReleasedAt != null &&
+        DateTime.now().isAfter(resultReleasedAt!);
+  }
 
   const ExamModel({
     required this.id,
@@ -38,6 +49,11 @@ class ExamModel {
     this.negativeMarksPerWrong = 0,
     this.scheduledStart,
     this.scheduledEnd,
+    this.passThreshold = 70,
+    this.classId,
+    this.questionPoolSize,
+    this.resultReleaseMode = 'immediate',
+    this.resultReleasedAt,
   });
 
   factory ExamModel.fromJson(Map<String, dynamic> json) => ExamModel(
@@ -66,6 +82,13 @@ class ExamModel {
         scheduledEnd: json['scheduled_end'] != null
             ? DateTime.parse(json['scheduled_end'] as String)
             : null,
+        passThreshold: json['pass_threshold'] as int? ?? 70,
+        classId: json['class_id'] as String?,
+        questionPoolSize: json['question_pool_size'] as int?,
+        resultReleaseMode: json['result_release_mode'] as String? ?? 'immediate',
+        resultReleasedAt: json['result_released_at'] != null
+            ? DateTime.parse(json['result_released_at'] as String)
+            : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -85,6 +108,11 @@ class ExamModel {
         'negative_marks_per_wrong': negativeMarksPerWrong,
         'scheduled_start': scheduledStart?.toIso8601String(),
         'scheduled_end': scheduledEnd?.toIso8601String(),
+        'pass_threshold': passThreshold,
+        'class_id': classId,
+        'question_pool_size': questionPoolSize,
+        'result_release_mode': resultReleaseMode,
+        'result_released_at': resultReleasedAt?.toIso8601String(),
       };
 
   ExamModel copyWith({
@@ -105,8 +133,16 @@ class ExamModel {
     double? negativeMarksPerWrong,
     DateTime? scheduledStart,
     DateTime? scheduledEnd,
+    int? passThreshold,
+    String? classId,
+    int? questionPoolSize,
+    String? resultReleaseMode,
+    DateTime? resultReleasedAt,
     bool clearScheduledStart = false,
     bool clearScheduledEnd = false,
+    bool clearClassId = false,
+    bool clearQuestionPoolSize = false,
+    bool clearResultReleasedAt = false,
   }) =>
       ExamModel(
         id: id ?? this.id,
@@ -126,5 +162,10 @@ class ExamModel {
         negativeMarksPerWrong: negativeMarksPerWrong ?? this.negativeMarksPerWrong,
         scheduledStart: clearScheduledStart ? null : (scheduledStart ?? this.scheduledStart),
         scheduledEnd: clearScheduledEnd ? null : (scheduledEnd ?? this.scheduledEnd),
+        passThreshold: passThreshold ?? this.passThreshold,
+        classId: clearClassId ? null : (classId ?? this.classId),
+        questionPoolSize: clearQuestionPoolSize ? null : (questionPoolSize ?? this.questionPoolSize),
+        resultReleaseMode: resultReleaseMode ?? this.resultReleaseMode,
+        resultReleasedAt: clearResultReleasedAt ? null : (resultReleasedAt ?? this.resultReleasedAt),
       );
 }

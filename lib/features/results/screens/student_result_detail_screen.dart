@@ -5,6 +5,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
+import '../../exam/services/export_service.dart';
 
 class StudentResultDetailScreen extends ConsumerWidget {
   final String attemptId;
@@ -26,7 +27,7 @@ class StudentResultDetailScreen extends ConsumerWidget {
     }
 
     final exam = exams.where((e) => e.id == attempt.examId).firstOrNull;
-    final passed = attempt.percentage >= 70;
+    final passed = attempt.percentage >= (exam?.passThreshold ?? 70);
 
     final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
@@ -193,6 +194,24 @@ class StudentResultDetailScreen extends ConsumerWidget {
             );
           }),
           const SizedBox(height: AppSpacing.xl),
+
+          // ── Download Marksheet ───────────────────────────────────────
+          if (exam != null)
+            SizedBox(
+              height: AppSpacing.buttonHeightLarge,
+              child: OutlinedButton.icon(
+                onPressed: () => ExportService.exportMarksheet(attempt, exam),
+                icon: Icon(Icons.download_outlined, size: 18, color: primaryColor),
+                label: Text('Download Marksheet',
+                    style: AppTextStyles.button().copyWith(color: primaryColor)),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: surfaceColor,
+                  side: BorderSide(color: primaryColor.withValues(alpha: 0.4)),
+                  shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+                ),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.md),
 
           // ── Back button ──────────────────────────────────────────────
           SizedBox(

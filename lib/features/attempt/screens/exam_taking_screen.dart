@@ -119,9 +119,15 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
       );
     }
 
-    // Shuffle questions and options once per session if the exam requires it.
+    // Build question list once per session: subset selection → shuffle.
     if (_shuffledQuestions == null) {
       _shuffledQuestions = List<QuestionModel>.of(exam.questions);
+      // Pick random subset if pool size is set and smaller than total.
+      final poolSize = exam.questionPoolSize;
+      if (poolSize != null && poolSize < _shuffledQuestions!.length) {
+        _shuffledQuestions!.shuffle();
+        _shuffledQuestions = _shuffledQuestions!.take(poolSize).toList();
+      }
       if (exam.shuffleQuestions) {
         _shuffledQuestions!.shuffle();
         _shuffledQuestions = _shuffledQuestions!.map((q) {
@@ -383,8 +389,13 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xl),
 
-                      // Options
-                      ...currentQ.options.asMap().entries.map((entry) {
+                      // Options — empty options are excluded (True/False has 2, MCQ/FIB has 2–4)
+                      ...currentQ.options
+                          .where((o) => o.text.trim().isNotEmpty)
+                          .toList()
+                          .asMap()
+                          .entries
+                          .map((entry) {
                         final idx = entry.key;
                         final option = entry.value;
                         final isSelected = _answers[currentQ.id] == option.id;

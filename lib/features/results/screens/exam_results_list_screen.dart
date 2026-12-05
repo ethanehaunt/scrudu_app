@@ -7,6 +7,9 @@ import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/widgets/teacher_bottom_nav.dart';
+import '../../../shared/models/exam_model.dart';
+import '../../../shared/models/exam_attempt_model.dart';
+import '../../exam/services/export_service.dart';
 
 class ExamResultsListScreen extends ConsumerStatefulWidget {
   final String examId;
@@ -33,6 +36,82 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
     super.dispose();
   }
 
+  void _showExportSheet(BuildContext context, ExamModel exam, List<ExamAttemptModel> attempts, Map<String, String> names, bool isDark, Color surfaceColor, Color borderColor, Color primaryColor, Color textSecondary) {
+    int selectedFormat = 0; // 0 = PDF, 1 = CSV
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: surfaceColor,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36, height: 4,
+                  decoration: BoxDecoration(color: borderColor, borderRadius: BorderRadius.circular(2)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text('Export Results', style: AppTextStyles.bodyLarge(isDark: isDark).copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 4),
+              Text('Choose a format to download all student results.', style: AppTextStyles.bodySmall(isDark: isDark).copyWith(color: textSecondary)),
+              const SizedBox(height: 12),
+              _FormatOption(
+                label: 'PDF',
+                desc: 'Formatted table, ready to print or share',
+                color: const Color(0xFFDC2626),
+                bgColor: const Color(0xFFFEE2E2),
+                selected: selectedFormat == 0,
+                isDark: isDark,
+                borderColor: borderColor,
+                primaryColor: primaryColor,
+                onTap: () => setModalState(() => selectedFormat = 0),
+              ),
+              const SizedBox(height: 8),
+              _FormatOption(
+                label: 'CSV',
+                desc: 'Spreadsheet data, open in Excel or Sheets',
+                color: const Color(0xFF16A34A),
+                bgColor: const Color(0xFFDCFCE7),
+                selected: selectedFormat == 1,
+                isDark: isDark,
+                borderColor: borderColor,
+                primaryColor: primaryColor,
+                onTap: () => setModalState(() => selectedFormat = 1),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: AppSpacing.buttonHeightLarge,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    if (selectedFormat == 0) {
+                      await ExportService.exportResultsPdf(exam, attempts, names);
+                    } else {
+                      await ExportService.exportResultsCsv(exam, attempts, names);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+                  ),
+                  child: const Text('Download'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
@@ -55,7 +134,8 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
     final primaryColor =
         isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
-    final passCount = attempts.where((a) => a.percentage >= 70).length;
+    final threshold = exam?.passThreshold ?? 70;
+    final passCount = attempts.where((a) => a.percentage >= threshold).length;
     final avgScore = attempts.isEmpty
         ? 0.0
         : attempts.fold<double>(0, (s, a) => s + a.percentage) /
@@ -114,6 +194,14 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
         title: Text(exam?.title ?? 'Results',
             style: AppTextStyles.h4(isDark: isDark)),
         centerTitle: false,
+        actions: [
+          if (exam != null && attempts.isNotEmpty)
+            IconButton(
+              icon: Icon(Icons.download_outlined, color: primaryColor),
+              tooltip: 'Export results',
+              onPressed: () => _showExportSheet(context, exam, attempts, names, isDark, surfaceColor, borderColor, primaryColor, textSecondary),
+            ),
+        ],
       ),
       bottomNavigationBar: const TeacherBottomNav(currentRoute: '/teacher-exams'),
       body: attempts.isEmpty
@@ -187,7 +275,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                           ...attempts.asMap().entries.map((entry) {
                             final rank = entry.key + 1;
                             final attempt = entry.value;
-                            final passed = attempt.percentage >= 70;
+                            final passed = attempt.percentage >= threshold;
                             final correctCount = attempt.answers
                                 .where((a) => a.isCorrect)
                                 .length;
@@ -500,5 +588,71 @@ class _StatTile extends StatelessWidget {
               style: TextStyle(
                   fontSize: 10, fontWeight: FontWeight.w500, color: color)),
         ],
+      );
+}
+
+class _FormatOption extends StatelessWidget {
+  final String label;
+  final String desc;
+  final Color color;
+  final Color bgColor;
+  final bool selected;
+  final bool isDark;
+  final Color borderColor;
+  final Color primaryColor;
+  final VoidCallback onTap;
+
+  const _FormatOption({
+    required this.label,
+    required this.desc,
+    required this.color,
+    required this.bgColor,
+    required this.selected,
+    required this.isDark,
+    required this.borderColor,
+    required this.primaryColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? primaryColor : borderColor,
+              width: 1.5,
+            ),
+            color: selected ? primaryColor.withValues(alpha: 0.06) : Colors.transparent,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38, height: 38,
+                decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(7)),
+                child: Center(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color))),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AppTextStyles.bodyMedium(isDark: isDark).copyWith(fontWeight: FontWeight.w600)),
+                    Text(desc, style: AppTextStyles.labelSmall(isDark: isDark)),
+                  ],
+                ),
+              ),
+              Container(
+                width: 18, height: 18,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: primaryColor, width: 2)),
+                child: selected
+                    ? Center(child: Container(width: 9, height: 9, decoration: BoxDecoration(shape: BoxShape.circle, color: primaryColor)))
+                    : null,
+              ),
+            ],
+          ),
+        ),
       );
 }

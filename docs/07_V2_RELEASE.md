@@ -36,7 +36,7 @@ Ordered from smallest to largest change. Phases that touch only logic/config com
 
 ---
 
-## ~~Phase 7 — Admin Role & Teacher Onboarding~~
+## ~~Phase 5 — Admin Role & Teacher Onboarding~~
 
 - ~~**Admin role** — `UserRole.admin` added. Admin account created manually in Supabase. New admin screens: dashboard (global stats), teacher list, student list. Teacher role option removed from public signup.~~
 - ~~**Teacher invite flow** — admin enters teacher email → Edge Function generates temp password and creates auth user → teacher logs in with temp password → forced password change (`must_change_password` flag in profiles). No OTP required for teacher invite.~~
@@ -44,37 +44,30 @@ Ordered from smallest to largest change. Phases that touch only logic/config com
 
 ---
 
-## Later Phase — Deferred Items
+## ~~Phase 6 — Improvements & Exports~~
 
-> These were intentionally skipped in V2 and grouped here for the next release.
-
-- **Exam sections** — teacher toggles "Use sections" at exam creation. When off (default), a single default section is auto-created silently — DB structure is identical, but section UI is hidden from both teacher and student, preserving today's experience. When on, teacher adds named sections (e.g. "Physics", "Chemistry") each with its own time limit, negative marking, and questions; sections run sequentially during exam taking with their own countdown timer. One unified schema: `exam_sections` table always used; questions always belong to a section.
-- **Image in questions** — teacher attaches one image per question via Supabase Storage. Image picker in `QuestionCard`, image display in exam taking screen.
-- **Profile photo upload** — avatar uploads to Supabase Storage instead of showing initials.
-- **Classes** — admin creates classes (e.g. "Class 10-A"), assigns teachers + students. New screens: class list, class detail. Schema: `classes` + `class_members` tables. Exams optionally scoped to a class.
-
----
-
-## Phase 5 — Student Engagement
-
-- **Leaderboard** — teacher toggles per exam; students see a ranked list after submitting. Adds a tab to the result/results-list screen. One toggle in create exam, one new tab.
-- **Certificates** — auto-generate a pass certificate when score ≥ pass threshold. PDF or shareable card. One new screen triggered from result screen.
+- ~~**Pass threshold** — teacher sets a minimum % to pass per exam (e.g. 60%). Field added to create/edit exam (Step 1). All pass/fail logic uses this value; no more hardcoded 70%.~~
+- ~~**Exam scoreboard export (teacher)** — blue download icon in app bar on results screen → bottom sheet → PDF or CSV file shared via system share sheet.~~
+- ~~**Marksheet (student)** — "Download Marksheet" button on student result detail screen → PDF shared via system share sheet.~~
+- ~~**New packages:** `pdf`, `path_provider`, `share_plus`. New `ExportService` at `lib/features/exam/services/export_service.dart`.~~
+- ~~**DB:** `pass_threshold integer NOT NULL DEFAULT 70` added to `exams` table.~~
 
 ---
 
-## Phase 6 — Larger Features
+## ~~Phase 7 — Larger Features~~
 
-- **Question bank** — questions saved independently from exams, reusable across multiple exams. New screens: question bank list, add/edit question. Schema change: new `question_bank` table.
-- **Multiple question types** — True/False, Fill in the blank alongside MCQ. Schema change to `questions.question_type`. New question card variants in Step 2 / edit exam.
-- **Manual grading** — for short-answer questions, teacher reviews and scores each answer. New grading screen per attempt. Requires multiple question types to be done first.
-- **Offline mode** — cache exam questions locally on start; submit when back online. Uses local storage + sync queue. Significant architecture change.
+- ~~**Multiple question types** — No separate question_type field in DB. Min 2, max 4 options per question. Empty options filtered before saving to DB and hidden from students in exam UI. True/False = 2 options; FIB = use `___` in question text. No schema change. New packages: none.~~
+- ~~**Offline mode** — Answers queued locally (SharedPreferences) when submit is attempted offline. Auto-syncs when connectivity restores via `offlineSyncProvider` listener. New packages: `connectivity_plus`, `shared_preferences`. New `OfflineService`. Modified: `exam_submission_screen.dart`, `exam_submission_provider.dart`, `app_providers.dart`, `main.dart`.~~
 
 ---
 
-## Separate Track — Decide When Ready
+## Phase 8 — Structural Changes
 
-| Track | What it needs |
-|---|---|
-| **Notifications** | Push (FCM) or Supabase Edge Functions + email provider — independent decision |
-| **Multi-tenancy / Orgs** | Depends on Classes being stable first |
-| **Localization (Hindi)** | Can be done any time — ARB structure already in place from V1 |
+- ~~**Classes** — admin creates classes (e.g. "Class 10-A"), assigns teachers + students. New screens: class list, class detail. Schema: `classes` + `class_members` tables. Exams optionally scoped to a class.~~
+- ~~**Question Pool (Subset per Attempt)** — teacher sets a "Questions per Attempt" count on the exam (e.g. exam has 50 questions, show 20 per attempt). On each attempt start, a random subset is picked — each retake feels different. If not set, all questions are shown (current behaviour). Schema: `question_pool_size` nullable integer on `exams`. No new screen — one new field in create/edit exam Step 1.~~
+- ~~**Result Release** — teacher controls when students see their result. Two modes: **Immediate** (default, current behaviour) or **Scheduled release** (teacher sets a release date/time; students see "pending" screen until then; teacher taps "Publish Results" on exam detail to release for all). Schema: `result_released_at` field on `exams`; computed `is_result_visible` flag.~~
+- ~~**Multi-tenancy / Orgs** — multiple organisations (schools/institutes) can use the same app independently — each with their own admins, teachers, and students. Data is fully isolated between orgs. Depends on Classes being stable first. Schema change: new `organisations` table; all tables scoped by `org_id`.~~
+
+---
+
+*V3 plan → see `08_V3_RELEASE.md`*

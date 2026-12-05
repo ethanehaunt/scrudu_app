@@ -31,9 +31,11 @@ class _InviteTeacherSheetState extends ConsumerState<InviteTeacherSheet> {
 
     setState(() => _isLoading = true);
     try {
+      final orgId = ref.read(currentUserProvider).orgId ?? '';
       await ref.read(supabaseServiceProvider).inviteTeacher(
             name: name,
             email: email,
+            orgId: orgId,
           );
       if (!mounted) return;
       Navigator.of(context).pop();

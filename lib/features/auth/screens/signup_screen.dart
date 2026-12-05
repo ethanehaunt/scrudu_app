@@ -20,6 +20,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
+  final _joinCodeCtrl = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _agreedToTerms = false;
@@ -38,6 +39,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmCtrl.dispose();
+    _joinCodeCtrl.dispose();
     super.dispose();
   }
 
@@ -79,6 +81,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           email: _emailCtrl.text.trim(),
           password: _passwordCtrl.text,
           role: UserRole.student,
+          joinCode: _joinCodeCtrl.text.trim().toUpperCase(),
           context: context,
         );
   }
@@ -213,6 +216,26 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               ),
                             ],
                           ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+
+                        // Organisation join code
+                        TextFormField(
+                          controller: _joinCodeCtrl,
+                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: InputDecoration(
+                            labelText: 'Organisation Code',
+                            hintText: 'e.g. SCH01',
+                            prefixIcon: Icon(Icons.domain_outlined,
+                                color: textSecondary),
+                          ),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) {
+                              return 'Organisation code is required';
+                            }
+                            return null;
+                          },
                         ),
                         const SizedBox(height: AppSpacing.lg),
 

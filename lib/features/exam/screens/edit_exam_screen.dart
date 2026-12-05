@@ -36,6 +36,12 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
   DateTime? _scheduledStart;
   DateTime? _scheduledEnd;
   late final TextEditingController _negMarksCtrl;
+  late final TextEditingController _passThresholdCtrl;
+  late final TextEditingController _poolSizeCtrl;
+  String? _classId;
+  int? _questionPoolSize;
+  String _resultReleaseMode = 'immediate';
+  DateTime? _resultReleasedAt;
   bool _isSaving = false;
   bool _initialized = false;
 
@@ -46,6 +52,8 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
     _durationCtrl.dispose();
     _marksCtrl.dispose();
     _negMarksCtrl.dispose();
+    _passThresholdCtrl.dispose();
+    _poolSizeCtrl.dispose();
     super.dispose();
   }
 
@@ -63,6 +71,13 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
     _scheduledEnd = exam.scheduledEnd;
     _negMarksCtrl = TextEditingController(
         text: exam.negativeMarksPerWrong > 0 ? '${exam.negativeMarksPerWrong}' : '');
+    _passThresholdCtrl = TextEditingController(text: '${exam.passThreshold}');
+    _classId = exam.classId;
+    _questionPoolSize = exam.questionPoolSize;
+    _resultReleaseMode = exam.resultReleaseMode;
+    _resultReleasedAt = exam.resultReleasedAt;
+    _poolSizeCtrl = TextEditingController(
+        text: exam.questionPoolSize != null ? '${exam.questionPoolSize}' : '');
     _questions = exam.questions.map((q) {
       final draft = QuestionDraft();
       draft.textCtrl.text = q.text;
@@ -316,6 +331,14 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                                       negativeMarksPerWrong: double.tryParse(_negMarksCtrl.text) ?? 0,
                                       scheduledStart: _scheduledStart,
                                       scheduledEnd: _scheduledEnd,
+                                      passThreshold: int.tryParse(_passThresholdCtrl.text) ?? 70,
+                                      classId: _classId,
+                                      clearClassId: _classId == null,
+                                      questionPoolSize: _questionPoolSize,
+                                      clearQuestionPoolSize: _questionPoolSize == null,
+                                      resultReleaseMode: _resultReleaseMode,
+                                      resultReleasedAt: _resultReleasedAt,
+                                      clearResultReleasedAt: _resultReleasedAt == null,
                                     );
                                 ref.read(examsProvider.notifier).replaceExam(updated);
                                 if (mounted) {
@@ -434,6 +457,61 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          FormLabel('Pass Threshold (%)', isDark: isDark),
+          const SizedBox(height: AppSpacing.sm),
+          TextFormField(
+            controller: _passThresholdCtrl,
+            style: AppTextStyles.bodyMedium(isDark: isDark),
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(hintText: '70'),
+            validator: (v) {
+              final n = int.tryParse(v ?? '');
+              if (n == null || n < 1 || n > 100) return 'Enter a value between 1–100';
+              return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          FormLabel('Questions per Attempt (optional)', isDark: isDark),
+          const SizedBox(height: AppSpacing.sm),
+          TextFormField(
+            controller: _poolSizeCtrl,
+            style: AppTextStyles.bodyMedium(isDark: isDark),
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+                hintText: 'Leave blank to show all questions'),
+            onChanged: (v) {
+              final n = int.tryParse(v.trim());
+              setState(() => _questionPoolSize = n);
+            },
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) return null;
+              final n = int.tryParse(v.trim());
+              if (n == null || n < 1) return 'Enter a valid number';
+              return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          _EditResultReleaseSelector(
+            isDark: isDark,
+            releaseMode: _resultReleaseMode,
+            releasedAt: _resultReleasedAt,
+            onModeChanged: (mode) => setState(() {
+              _resultReleaseMode = mode;
+              if (mode == 'immediate') _resultReleasedAt = null;
+            }),
+            onDateChanged: (dt) => setState(() => _resultReleasedAt = dt),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          _EditClassSelector(
+            isDark: isDark,
+            selectedClassId: _classId,
+            onChanged: (val) => setState(() => _classId = val),
           ),
           const SizedBox(height: AppSpacing.xl),
         ],
@@ -744,6 +822,210 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
+      ],
+    );
+  }
+}
+
+// ── Edit Result Release Selector ──────────────────────────────────────────────
+
+class _EditResultReleaseSelector extends StatelessWidget {
+  final bool isDark;
+  final String releaseMode;
+  final DateTime? releasedAt;
+  final ValueChanged<String> onModeChanged;
+  final ValueChanged<DateTime> onDateChanged;
+
+  const _EditResultReleaseSelector({
+    required this.isDark,
+    required this.releaseMode,
+    required this.releasedAt,
+    required this.onModeChanged,
+    required this.onDateChanged,
+  });
+
+  String _fmt(DateTime dt) =>
+      '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}  '
+      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
+    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final isScheduled = releaseMode == 'scheduled';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FormLabel('Result Visibility', isDark: isDark),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: _Chip(
+                label: 'Immediate',
+                icon: Icons.visibility_outlined,
+                selected: !isScheduled,
+                isDark: isDark,
+                onTap: () => onModeChanged('immediate'),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _Chip(
+                label: 'Scheduled',
+                icon: Icons.schedule_outlined,
+                selected: isScheduled,
+                isDark: isDark,
+                onTap: () => onModeChanged('scheduled'),
+              ),
+            ),
+          ],
+        ),
+        if (isScheduled) ...[
+          const SizedBox(height: AppSpacing.sm),
+          GestureDetector(
+            onTap: () async {
+              final now = DateTime.now();
+              final date = await showDatePicker(
+                context: context,
+                initialDate: releasedAt ?? now,
+                firstDate: now,
+                lastDate: now.add(const Duration(days: 365)),
+              );
+              if (date == null || !context.mounted) return;
+              final time = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay.fromDateTime(releasedAt ?? now),
+              );
+              if (time == null) return;
+              onDateChanged(DateTime(
+                  date.year, date.month, date.day, time.hour, time.minute));
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              decoration: BoxDecoration(
+                border: Border.all(color: borderColor),
+                borderRadius: AppRadius.smRadius,
+              ),
+              child: Row(children: [
+                Icon(Icons.calendar_today_outlined,
+                    size: 16, color: primaryColor),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  releasedAt != null
+                      ? _fmt(releasedAt!)
+                      : 'Set release date & time',
+                  style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
+                    color: releasedAt != null ? primaryColor : textSecondary,
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Students see a "pending" screen until this date.',
+            style: AppTextStyles.labelSmall(isDark: isDark)
+                .copyWith(color: textSecondary),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final bool isDark;
+  final VoidCallback onTap;
+  const _Chip(
+      {required this.label,
+      required this.icon,
+      required this.selected,
+      required this.isDark,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.sm, horizontal: AppSpacing.md),
+        decoration: BoxDecoration(
+          color: selected ? primaryColor.withValues(alpha: 0.1) : Colors.transparent,
+          border: Border.all(
+              color: selected ? primaryColor : borderColor,
+              width: selected ? 1.5 : 1),
+          borderRadius: AppRadius.smRadius,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon,
+                size: 15,
+                color: selected
+                    ? primaryColor
+                    : (isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight)),
+            const SizedBox(width: 6),
+            Text(label,
+                style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
+                  color: selected ? primaryColor : null,
+                  fontWeight: selected ? FontWeight.w600 : null,
+                )),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Edit Class Selector ───────────────────────────────────────────────────────
+
+class _EditClassSelector extends ConsumerWidget {
+  final bool isDark;
+  final String? selectedClassId;
+  final ValueChanged<String?> onChanged;
+  const _EditClassSelector(
+      {required this.isDark,
+      required this.selectedClassId,
+      required this.onChanged});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final classes = ref.watch(classesListProvider);
+    if (classes.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FormLabel('Scope to Class (optional)', isDark: isDark),
+        const SizedBox(height: AppSpacing.sm),
+        DropdownButtonFormField<String?>(
+          value: selectedClassId,
+          decoration: const InputDecoration(hintText: 'All students (no class)'),
+          style: AppTextStyles.bodyMedium(isDark: isDark),
+          items: [
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: Text('All students (no class)'),
+            ),
+            ...classes.map((c) => DropdownMenuItem<String?>(
+                  value: c.id,
+                  child: Text(c.name),
+                )),
+          ],
+          onChanged: onChanged,
+        ),
       ],
     );
   }

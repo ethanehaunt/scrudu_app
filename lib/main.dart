@@ -24,6 +24,7 @@ class ScruduApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(offlineSyncProvider); // activate the offline sync listener
     final themeMode = ref.watch(themeProvider);
     final router = ref.watch(appRouterProvider);
 

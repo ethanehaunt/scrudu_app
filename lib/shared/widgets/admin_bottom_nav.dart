@@ -50,6 +50,16 @@ class AdminBottomNav extends StatelessWidget {
             label: 'Students',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.class_outlined),
+            activeIcon: Icon(Icons.class_rounded),
+            label: 'Classes',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.domain_outlined),
+            activeIcon: Icon(Icons.domain_rounded),
+            label: 'Org',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.account_circle_outlined),
             activeIcon: Icon(Icons.account_circle_rounded),
             label: 'Profile',
@@ -59,6 +69,8 @@ class AdminBottomNav extends StatelessWidget {
           '/admin-dashboard',
           '/admin-teachers',
           '/admin-students',
+          '/admin-classes',
+          '/admin-org',
           '/admin-profile',
         ][i]),
       ),
@@ -69,7 +81,9 @@ class AdminBottomNav extends StatelessWidget {
     if (route.contains('admin-dashboard')) return 0;
     if (route.contains('admin-teachers')) return 1;
     if (route.contains('admin-students')) return 2;
-    if (route.contains('admin-profile')) return 3;
+    if (route.contains('admin-classes') || route.contains('admin-class/')) return 3;
+    if (route.contains('admin-org')) return 4;
+    if (route.contains('admin-profile')) return 5;
     return 0;
   }
 }
