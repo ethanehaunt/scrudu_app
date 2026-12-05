@@ -1,0 +1,20 @@
+README.md
+  s_32be0a23ff090a::t_36985eb7dbd8a4 134
+  s_32be0a23ff090a::t_9830b76797b9c3 140,142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2451e618007d48739ec8c679cc1f83c2b27ed15d",
+  "prompts": {},
+  "sessions": {
+    "s_32be0a23ff090a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af539c58-8f9f-425d-aa70-f744ec47da1a",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
