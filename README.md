@@ -126,8 +126,8 @@ flutter test
 ## Documentation
 
 - See `/docs/00_IMPLEMENTATION_PLAN.md` for detailed implementation roadmap
-- See `/docs/01_ARCHITECTURE.md` for architecture overview
-- See `/docs/02_DATABASE.md` for database schema
+- See `/docs/ARCHITECTURE.md` for architecture overview
+- See `/docs/DATABASE.md` for database schema
 
 ## Contributing
 
