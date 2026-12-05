@@ -1,0 +1,262 @@
+lib/shared/widgets/admin_bottom_nav.dart
+  s_32be0a23ff090a::t_5dcd71b3ec5c7e 58-61,73,85-86
+  s_d6471824c99281::t_6148748fb86cd3 52-57,72,84
+lib/features/auth/providers/auth_providers.dart
+  s_32be0a23ff090a::t_9c93a5e0fe1492 97,102-105,109
+supabase/migrations/scrudu_supabase.sql
+  s_32be0a23ff090a::t_a9e666a30dca1b 309-500
+  s_d6471824c99281::t_36f99d732af2d8 251-298
+  s_32be0a23ff090a::t_002c72c9d99aa0 303-308
+  s_d6471824c99281::t_03a602a36338ee 40
+  s_32be0a23ff090a::t_e53c82ee09e56b 299-302
+lib/features/results/screens/exam_results_list_screen.dart
+  s_d6471824c99281::t_da102925753585 39
+  s_d6471824c99281::t_96b8e00b6656ed 40-114
+  s_d6471824c99281::t_3f24a5aa543a83 137-138
+  s_d6471824c99281::t_3861351276aefa 593-658
+  s_d6471824c99281::t_9a0cc6d815f06f 10,12
+  s_d6471824c99281::t_0d2a0aadded053 11
+  s_d6471824c99281::t_5f19016c7de138 197-204
+  s_d6471824c99281::t_74ac6f4114e734 278
+lib/features/exam/screens/edit_exam_screen.dart
+  s_32be0a23ff090a::t_8253e760e203e3 42
+  s_d6471824c99281::t_ae11c2b95dbcd2 477,511-516
+  s_d6471824c99281::t_454f3f2d2c3c84 41
+  s_32be0a23ff090a::t_2da9f3390b7487 499-510
+  s_d6471824c99281::t_54bf63768bc93e 993-1033
+  s_32be0a23ff090a::t_697f162a510e31 339-341
+  s_d6471824c99281::t_38fdd263914737 74
+  s_32be0a23ff090a::t_d888d41a41b6ef 830-992
+  s_32be0a23ff090a::t_ac574a85950032 40
+  s_d6471824c99281::t_1a1a357eabcbee 462-476
+  s_d6471824c99281::t_c198479ac270c0 335-336
+  s_32be0a23ff090a::t_d2fe573dea4d9b 337-338
+  s_32be0a23ff090a::t_d7cc36a3d80f9e 43-44
+  s_32be0a23ff090a::t_b0ce27e6c5d04f 77-78
+  s_32be0a23ff090a::t_52b8bca5f5c142 478-498
+  s_32be0a23ff090a::t_26a2d8aad58f4a 56
+  s_d6471824c99281::t_0b0f9bf769c3b7 39
+  s_32be0a23ff090a::t_416e4ab433359b 76,79-80
+  s_d6471824c99281::t_3b8a8ec741567c 55
+  s_d6471824c99281::t_bd2700eb1eb564 75
+  s_d6471824c99281::t_2c8a437f1a767a 334
+lib/core/providers/app_providers.dart
+  s_d6471824c99281::t_4f5900a916ede3 266-298,367-417
+  s_d6471824c99281::t_b6ea51cae7ff6a 5
+  s_d6471824c99281::t_daa781a37abafd 299-339
+  s_d6471824c99281::t_2d1fed788a4f1a 1,10,13
+  s_32be0a23ff090a::t_ba745c36d8fce7 6
+  s_32be0a23ff090a::t_736aa9f5739cc2 340-366
+lib/features/exam/providers/create_exam_provider.dart
+  s_32be0a23ff090a::t_3554a17ec6d457 106-107,112
+  s_32be0a23ff090a::t_af850a3f019ae5 127
+  s_32be0a23ff090a::t_f7056fc597fcc2 128-129
+  s_32be0a23ff090a::t_4e3b68d7868dd8 88-89
+  s_d6471824c99281::t_498ea41c5ff5a2 68,85,103,125
+  s_32be0a23ff090a::t_79859731858508 70
+  s_32be0a23ff090a::t_400cb06d0087bb 105,111
+  s_32be0a23ff090a::t_2dc5307cd6ed52 71-72
+  s_32be0a23ff090a::t_ce107f43caf02b 87
+  s_d6471824c99281::t_3e2c61d3e3ff9c 30-37,39-53
+  s_d6471824c99281::t_15e69ae6645294 69,86,104,110,126
+lib/shared/models/organisation_model.dart
+  s_32be0a23ff090a::t_7eefc07ce8e706 1-29
+lib/core/services/offline_service.dart
+  s_d6471824c99281::t_85beae65dacaa6 1-82
+lib/features/admin/screens/admin_class_list_screen.dart
+  s_d6471824c99281::t_22a3f352093737 1-38,40-189
+  s_d6471824c99281::t_519805e0d64666 39
+lib/features/results/screens/student_result_detail_screen.dart
+  s_d6471824c99281::t_7c1ed8203bc5c2 8
+  s_d6471824c99281::t_519306399aaf11 30
+  s_d6471824c99281::t_7425575d15c061 198-215
+lib/shared/models/class_model.dart
+  s_d6471824c99281::t_9db5b8f8ed5f80 1-47
+macos/Flutter/GeneratedPluginRegistrant.swift
+  s_d6471824c99281::t_f77eb8d49b9248 9-10,16
+  s_d6471824c99281::t_f8588317b8d94f 17
+docs/08_V3_RELEASE.md
+  s_d6471824c99281::t_4661be72e4a5ac 16-18
+  s_d6471824c99281::t_ebff164a5977e2 27
+  s_d6471824c99281::t_71cfd31bc7cfbe 21
+  s_d6471824c99281::t_52901585d932df 31-37
+  s_d8f920a47cc3d4::t_3847d0bd1d6cbc 1-4
+  s_d6471824c99281::t_49b551bb61f761 20,28-30
+  s_32be0a23ff090a::t_038cfa229c40db 13,15
+  s_d6471824c99281::t_8a95219c3230b8 6
+  s_d6471824c99281::t_c62bde7db58898 19,22-26
+  s_d6471824c99281::t_c295f1cd3c6f10 5,7-12,14
+lib/features/admin/screens/admin_org_screen.dart
+  s_32be0a23ff090a::t_0d7824eaebcc59 1-263
+lib/core/services/supabase_service.dart
+  s_32be0a23ff090a::t_75f998861087c1 50-51,72-73
+  s_32be0a23ff090a::t_3f917533fdef9f 422,426
+  s_32be0a23ff090a::t_0ebf34d4e72a8a 436-441
+  s_32be0a23ff090a::t_6357f2f0d34a23 49,71
+  s_d6471824c99281::t_9b9b1f39016c60 442-467,469-501,503,505-510
+  s_d6471824c99281::t_805ede9cf669db 124,130,150
+  s_d6471824c99281::t_9c8562374818a4 123,147
+  s_d6471824c99281::t_b75263e9695b7a 502,504
+  s_32be0a23ff090a::t_84915af5b4cabf 126-127,132,152-153
+  s_d6471824c99281::t_5d33cf993cb780 47,67
+  s_32be0a23ff090a::t_ad5bab100b7697 125,131,151
+  s_d6471824c99281::t_a34dbedfd1d849 48
+  s_d6471824c99281::t_a2ad4b2b2128b2 3
+  s_d6471824c99281::t_eb7c3f02bc9665 468
+  s_32be0a23ff090a::t_a54a2b45ceb2d2 524-543
+  s_32be0a23ff090a::t_802c441ad04a0e 4
+  s_d6471824c99281::t_38e32fef9ee991 70
+windows/flutter/generated_plugin_registrant.cc
+  s_d6471824c99281::t_f77eb8d49b9248 10-11,17-18
+  s_d6471824c99281::t_0b49026557db20 19-20
+lib/features/exam/services/export_service.dart
+  s_d6471824c99281::t_9cc7b206af8431 1-185
+lib/features/exam/screens/create_exam_step1_screen.dart
+  s_32be0a23ff090a::t_600b18ffe3e7c0 487-489
+  s_32be0a23ff090a::t_74541f996db48d 470-486
+  s_32be0a23ff090a::t_be185ab595a762 327,338-339
+  s_d6471824c99281::t_b993c03f2e9a14 452-468
+  s_32be0a23ff090a::t_59b3774dfc0ad9 21-184
+  s_d6471824c99281::t_4ef3724091d29c 6
+  s_d6471824c99281::t_1ead58b5e7f205 185-240
+  s_d6471824c99281::t_f51c2b5d50b010 247,260-261,272
+  s_d6471824c99281::t_97807e4559455b 336-337
+  s_32be0a23ff090a::t_58d90d678505ff 248,262-263,273
+  s_d6471824c99281::t_21a75eb8cb4c89 469,490-491
+lib/features/attempt/providers/exam_submission_provider.dart
+  s_d6471824c99281::t_f3d9f02d99d46a 3
+  s_d6471824c99281::t_7fa80bacc2db50 92-142
+lib/features/attempt/screens/exam_result_pending_screen.dart
+  s_32be0a23ff090a::t_7addff5f38afbf 1-140
+lib/features/auth/screens/signup_screen.dart
+  s_32be0a23ff090a::t_2e65d7e1f97bdb 23
+  s_32be0a23ff090a::t_328437c404fea0 42
+  s_32be0a23ff090a::t_3b73b0eb22f4f1 84
+  s_32be0a23ff090a::t_7d4a725d93867b 222-241
+lib/features/exam/screens/create_exam_step2_screen.dart
+  s_d6471824c99281::t_6f1d854bba479a 175-181,185
+  s_d6471824c99281::t_cc7b380503237d 199
+lib/features/exam/screens/create_exam_step3_screen.dart
+  s_d6471824c99281::t_a388747447c548 44
+  s_d6471824c99281::t_3320a616fcde8f 43
+  s_32be0a23ff090a::t_408bdc4bf96e21 46-47
+  s_32be0a23ff090a::t_23dbd2040b6448 45
+android/app/src/main/AndroidManifest.xml
+  s_d6471824c99281::t_a775e2fb087216 2
+lib/main.dart
+  s_d6471824c99281::t_276038cc5496fc 27
+lib/features/admin/widgets/invite_teacher_sheet.dart
+  s_32be0a23ff090a::t_5a9b65e89ce963 34,38
+lib/shared/models/exam_model.dart
+  s_32be0a23ff090a::t_7d463a64b67980 55-56
+  s_32be0a23ff090a::t_bd8eef64114fbf 138,144
+  s_32be0a23ff090a::t_96c7fd65c610bb 139-140,145
+  s_32be0a23ff090a::t_8714232840a706 167
+  s_32be0a23ff090a::t_64005f1f9ac735 168-169
+  s_d6471824c99281::t_6c38cec771d3fe 23
+  s_d6471824c99281::t_a12d2b6b1399a3 137,143,166
+  s_d6471824c99281::t_92086a8c613a05 53
+  s_d6471824c99281::t_8c25c82195f142 22,52
+  s_32be0a23ff090a::t_45b2460dc401ee 114-115
+  s_32be0a23ff090a::t_1caf7e6b3c336b 88-91
+  s_d6471824c99281::t_ee38d01b7b1abd 136,165
+  s_d6471824c99281::t_ea9b6f05d0e879 85
+  s_d6471824c99281::t_00087b26950113 86
+  s_32be0a23ff090a::t_0c8539424c3e58 54
+  s_32be0a23ff090a::t_5c45d6bd6a80d4 87
+  s_32be0a23ff090a::t_93abb7ea520297 24
+  s_32be0a23ff090a::t_93151255358d9c 25-32
+  s_d6471824c99281::t_2fabd8b286f8e0 111
+  s_d6471824c99281::t_47787d140a1fc6 112
+  s_32be0a23ff090a::t_c57a8b825fd8ea 113
+lib/shared/models/profile_model.dart
+  s_32be0a23ff090a::t_1ac15a2098b5e3 12,23
+  s_32be0a23ff090a::t_fc4dd3937a0a5a 67
+  s_32be0a23ff090a::t_2fdb0a8174bf96 55
+  s_32be0a23ff090a::t_02492349acb58c 79,90
+lib/features/admin/screens/admin_class_detail_screen.dart
+  s_d6471824c99281::t_2913d6f257d03f 28
+  s_d6471824c99281::t_220533cbb625b5 8
+  s_d6471824c99281::t_b314d1d4b0382e 295
+  s_d6471824c99281::t_c29d33d09b71a4 1-7,9-27,29-88,90-294,296-514
+  s_d6471824c99281::t_f2b49d78e14801 89
+pubspec.yaml
+  s_d6471824c99281::t_5c7a52935004e0 43-45
+  s_d6471824c99281::t_ba375406de2670 46-47
+lib/features/exam/screens/exam_detail_teacher_screen.dart
+  s_32be0a23ff090a::t_9e561575a14f01 376-421
+  s_d6471824c99281::t_c32be2c3a502cf 237
+  s_32be0a23ff090a::t_58ed1cc63cc8d4 41-60
+lib/features/attempt/screens/exam_result_screen.dart
+  s_d6471824c99281::t_3ae9d6141f7b46 46-52
+  s_d6471824c99281::t_1891a10716b7c7 197
+  s_d6471824c99281::t_299fb09959f0f9 78-79
+lib/features/attempt/screens/exam_submission_screen.dart
+  s_d6471824c99281::t_71181f3ebf4422 7
+  s_d6471824c99281::t_b47e8f2ac659d4 47-53,69-70,77-118
+  s_32be0a23ff090a::t_78b2024323a464 57-64
+  s_d6471824c99281::t_f90a9e0b23e97e 119
+windows/flutter/generated_plugins.cmake
+  s_d6471824c99281::t_f77eb8d49b9248 7
+  s_d6471824c99281::t_16059bf9dd1bba 8
+  s_d6471824c99281::t_a3751dbd62cf37 13
+lib/app/router/app_router.dart
+  s_32be0a23ff090a::t_1026cb9f693ec2 52
+  s_32be0a23ff090a::t_ca62e8952f9721 243-247
+  s_d6471824c99281::t_51d13fa9645a7d 242,357-369
+  s_32be0a23ff090a::t_0c1646d32a3093 33
+  s_32be0a23ff090a::t_da16f1890e60b3 370-373
+  s_32be0a23ff090a::t_616ff2923d18b6 98
+  s_32be0a23ff090a::t_e8e831fcdb4e8c 89
+  s_d6471824c99281::t_5d937aa6af2069 49-50
+  s_d6471824c99281::t_0fc73e2f8709a4 88,93
+  s_32be0a23ff090a::t_4a2b18abaa02aa 66
+lib/features/attempt/screens/exam_taking_screen.dart
+  s_d6471824c99281::t_25eab06f0c6813 392-398
+  s_32be0a23ff090a::t_80e4463e0cec58 122,125-130
+docs/07_V2_RELEASE.md
+  s_d6471824c99281::t_0f7b4528f81d9f 57,59-60
+  s_d6471824c99281::t_7a0d94397f8525 47,49-53
+  s_d6471824c99281::t_c47d5faa200ea8 39
+  s_32be0a23ff090a::t_3497ffa8adea60 67-68
+  s_d6471824c99281::t_1c07f03d235690 66
+  s_d6471824c99281::t_b0aca025407a73 73
+  s_32be0a23ff090a::t_b74e9920c9ac8c 69
+  s_d6471824c99281::t_16fcc2386f28a5 64
+docs/06_RELEASES.md
+  s_d8f920a47cc3d4::t_ee2947a67e8054 1-24
+pubspec.lock
+  s_d6471824c99281::t_67a0a014108685 40,43,60-75,116-123,132-147,188-195,224-232,235,308,311,324,327,336-343,376-399,408-415,484,487-511,528-559,584-599,636-652,655,660,663-679,688-704,706-713,801,804,825,828,833,836,925-932,953,956,989-996,1014-1015
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "87b195003d249b427d71055d140b5bd6b70506ca",
+  "prompts": {},
+  "sessions": {
+    "s_32be0a23ff090a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af539c58-8f9f-425d-aa70-f744ec47da1a",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    },
+    "s_d6471824c99281": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21e4921d-3f8b-43c7-85a6-bba90d4ffb95",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    },
+    "s_d8f920a47cc3d4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df40a06d-8306-4c26-b2ca-b9916518199f",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
