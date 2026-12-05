@@ -131,12 +131,12 @@ flutter test
 
 ## Contributing
 
-This is a Gupshup internal project. For contributions, follow the implementation plan and maintain code consistency with the established patterns.
+For contributions, follow the implementation plan and maintain code consistency with the established patterns.
 
 ## Version
 
 **v1.0.0** - Initial release
 
-## Contact
+## Author
 
-Developed by Nisha Kushwah (nisha.kushwah@gupshup.io)
+**Somen Das** — dassomen1437@gmail.com
