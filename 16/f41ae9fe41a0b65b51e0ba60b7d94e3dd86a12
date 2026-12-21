@@ -1,0 +1,21 @@
+README.md
+  s_2a0647656ba272::t_0771d587f2f0b0 3,7-14,20,22-46,49,51,53,55-56,58,60-64,66,68,71-72,75-87,89-91,94,96,98,100-105,107,109,111-115,117-121,123-128,130,132,134-147,150-152,154,156-165,167,171
+supabase/seed/seed_data.sql
+  s_2a0647656ba272::t_e04edbf0841148 1-368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "16f41ae9fe41a0b65b51e0ba60b7d94e3dd86a12",
+  "prompts": {},
+  "sessions": {
+    "s_2a0647656ba272": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "22ac9d5c-af95-4d92-94d1-fe6d60a71c43",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
