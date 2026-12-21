@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
 import 'app_button.dart';
 
 class AppErrorWidget extends StatelessWidget {
@@ -17,8 +16,6 @@ class AppErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxxl),
@@ -28,13 +25,13 @@ class AppErrorWidget extends StatelessWidget {
             Icon(
               Icons.error_outline_rounded,
               size: AppSpacing.iconXLarge,
-              color: AppColors.getError(isDark),
+              color: context.colors.error,
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               message,
-              style: AppTextStyles.bodyMedium(isDark: isDark).copyWith(
-                color: AppColors.getTextSecondary(isDark),
+              style: context.ts.bodyMedium.copyWith(
+                color: context.colors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),

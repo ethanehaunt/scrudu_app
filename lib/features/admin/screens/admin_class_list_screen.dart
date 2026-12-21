@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../app/router/app_router.dart';
@@ -13,26 +12,19 @@ class AdminClassListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-
     final classesAsync = ref.watch(classesProvider);
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text('Classes', style: AppTextStyles.h4(isDark: isDark)),
+        title: Text('Classes', style: context.ts.h4),
         actions: [
           IconButton(
-            icon: Icon(Icons.add, color: primaryColor),
-            onPressed: () => _showCreateSheet(context, ref, isDark, primaryColor, bgColor, borderColor),
+            icon: Icon(Icons.add, color: context.colors.primary),
+            onPressed: () => _showCreateSheet(context, ref),
           ),
         ],
       ),
@@ -46,17 +38,17 @@ class AdminClassListScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.class_outlined, size: 48, color: textSecondary),
+                  Icon(Icons.class_outlined, size: 48, color: context.colors.textSecondary),
                   const SizedBox(height: AppSpacing.md),
                   Text('No classes yet',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
-                          .copyWith(color: textSecondary)),
+                      style: context.ts.bodyLarge
+                          .copyWith(color: context.colors.textSecondary)),
                   const SizedBox(height: AppSpacing.sm),
                   TextButton.icon(
-                    onPressed: () => _showCreateSheet(context, ref, isDark, primaryColor, bgColor, borderColor),
-                    icon: Icon(Icons.add, color: primaryColor),
+                    onPressed: () => _showCreateSheet(context, ref),
+                    icon: Icon(Icons.add, color: context.colors.primary),
                     label: Text('Create Class',
-                        style: TextStyle(color: primaryColor)),
+                        style: TextStyle(color: context.colors.primary)),
                   ),
                 ],
               ),
@@ -74,9 +66,9 @@ class AdminClassListScreen extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     borderRadius: AppRadius.mdRadius,
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Row(
                     children: [
@@ -84,11 +76,11 @@ class AdminClassListScreen extends ConsumerWidget {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: primaryColor.withValues(alpha: 0.1),
+                          color: context.colors.primary.withValues(alpha: 0.1),
                           borderRadius: AppRadius.smRadius,
                         ),
                         child: Icon(Icons.class_outlined,
-                            color: primaryColor, size: 20),
+                            color: context.colors.primary, size: 20),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -96,18 +88,18 @@ class AdminClassListScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(c.name,
-                                style: AppTextStyles.bodyMedium(isDark: isDark)
+                                style: context.ts.bodyMedium
                                     .copyWith(fontWeight: FontWeight.w600)),
                             Text(
                               '${c.teachers.length} teacher${c.teachers.length != 1 ? 's' : ''} · '
                               '${c.students.length} student${c.students.length != 1 ? 's' : ''}',
-                              style: AppTextStyles.bodySmall(isDark: isDark)
-                                  .copyWith(color: textSecondary),
+                              style: context.ts.bodySmall
+                                  .copyWith(color: context.colors.textSecondary),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_right, color: textSecondary, size: 20),
+                      Icon(Icons.chevron_right, color: context.colors.textSecondary, size: 20),
                     ],
                   ),
                 ),
@@ -119,13 +111,12 @@ class AdminClassListScreen extends ConsumerWidget {
     );
   }
 
-  void _showCreateSheet(BuildContext context, WidgetRef ref, bool isDark,
-      Color primaryColor, Color bgColor, Color borderColor) {
+  void _showCreateSheet(BuildContext context, WidgetRef ref) {
     final ctrl = TextEditingController();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (_) => Padding(
@@ -139,13 +130,13 @@ class AdminClassListScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Create Class',
-                style: AppTextStyles.bodyLarge(isDark: isDark)
+                style: context.ts.bodyLarge
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: AppSpacing.xl),
             TextField(
               controller: ctrl,
               autofocus: true,
-              style: AppTextStyles.bodyMedium(isDark: isDark),
+              style: context.ts.bodyMedium,
               decoration: const InputDecoration(hintText: 'e.g. Grade 10 Science'),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -173,12 +164,12 @@ class AdminClassListScreen extends ConsumerWidget {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: AppColors.textInverseLight,
+                  backgroundColor: context.colors.primary,
+                  foregroundColor: context.colors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: AppRadius.buttonRadius),
                 ),
-                child: Text('Create', style: AppTextStyles.button()),
+                child: Text('Create', style: context.ts.button),
               ),
             ),
           ],

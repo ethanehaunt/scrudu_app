@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../shared/models/profile_model.dart';
 import '../../../app/router/app_router.dart';
@@ -13,25 +12,18 @@ class AdminDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-
     final exams = ref.watch(examsListProvider);
     final attempts = ref.watch(studentAttemptsListProvider);
     final teachers = ref.watch(teacherProfilesProvider);
     final students = ref.watch(studentProfilesProvider);
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text('Admin', style: AppTextStyles.h4(isDark: isDark)),
+        title: Text('Admin', style: context.ts.h4),
         centerTitle: false,
       ),
       body: ListView(
@@ -48,39 +40,27 @@ class AdminDashboardScreen extends ConsumerWidget {
             children: [
               _StatCard(
                 icon: Icons.people_outline_rounded,
-                iconColor: const Color(0xFF2563EB),
+                iconColor: context.colors.primary,
                 value: '${students.length}',
                 label: 'Students',
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
               ),
               _StatCard(
                 icon: Icons.person_outline_rounded,
-                iconColor: const Color(0xFF7C3AED),
+                iconColor: context.colors.accentPurple,
                 value: '${teachers.length}',
                 label: 'Teachers',
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
               ),
               _StatCard(
                 icon: Icons.assignment_outlined,
-                iconColor: const Color(0xFF059669),
+                iconColor: context.colors.accentGreen,
                 value: '${exams.length}',
                 label: 'Exams',
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
               ),
               _StatCard(
                 icon: Icons.bar_chart_rounded,
-                iconColor: const Color(0xFFD97706),
+                iconColor: context.colors.accentAmber,
                 value: '${attempts.length}',
                 label: 'Attempts',
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
               ),
             ],
           ),
@@ -90,14 +70,12 @@ class AdminDashboardScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Teachers', style: AppTextStyles.h4(isDark: isDark)),
+              Text('Teachers', style: context.ts.h4),
               TextButton(
                 onPressed: () => context.go(AppRoutes.adminTeachers),
                 child: Text('See all',
-                    style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-                        color: isDark
-                            ? AppColors.primaryDark
-                            : AppColors.primaryLight)),
+                    style: context.ts.bodySmall.copyWith(
+                        color: context.colors.primary)),
               ),
             ],
           ),
@@ -106,14 +84,11 @@ class AdminDashboardScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: _PersonRow(
                   profile: p,
-                  isDark: isDark,
-                  surfaceColor: surfaceColor,
-                  borderColor: borderColor,
                   showBadge: true,
                 ),
               )),
           if (teachers.isEmpty)
-            _EmptyHint(text: 'No teachers yet', isDark: isDark),
+            const _EmptyHint(text: 'No teachers yet'),
 
           const SizedBox(height: AppSpacing.xl),
 
@@ -121,14 +96,12 @@ class AdminDashboardScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Students', style: AppTextStyles.h4(isDark: isDark)),
+              Text('Students', style: context.ts.h4),
               TextButton(
                 onPressed: () => context.go(AppRoutes.adminStudents),
                 child: Text('See all',
-                    style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-                        color: isDark
-                            ? AppColors.primaryDark
-                            : AppColors.primaryLight)),
+                    style: context.ts.bodySmall.copyWith(
+                        color: context.colors.primary)),
               ),
             ],
           ),
@@ -137,14 +110,11 @@ class AdminDashboardScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: _PersonRow(
                   profile: p,
-                  isDark: isDark,
-                  surfaceColor: surfaceColor,
-                  borderColor: borderColor,
                   showBadge: false,
                 ),
               )),
           if (students.isEmpty)
-            _EmptyHint(text: 'No students yet', isDark: isDark),
+            const _EmptyHint(text: 'No students yet'),
 
           const SizedBox(height: AppSpacing.xxxl),
         ],
@@ -160,27 +130,21 @@ class _StatCard extends StatelessWidget {
   final Color iconColor;
   final String value;
   final String label;
-  final bool isDark;
-  final Color surfaceColor;
-  final Color borderColor;
 
   const _StatCard({
     required this.icon,
     required this.iconColor,
     required this.value,
     required this.label,
-    required this.isDark,
-    required this.surfaceColor,
-    required this.borderColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: context.colors.surface,
         borderRadius: AppRadius.lgRadius,
-        border: Border.all(color: borderColor),
+        border: Border.all(color: context.colors.border),
       ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -191,13 +155,11 @@ class _StatCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(value, style: AppTextStyles.h3(isDark: isDark)),
+              Text(value, style: context.ts.h3),
               const SizedBox(height: 2),
               Text(label,
-                  style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryLight)),
+                  style: context.ts.labelSmall.copyWith(
+                      color: context.colors.textSecondary)),
             ],
           ),
         ],
@@ -208,16 +170,10 @@ class _StatCard extends StatelessWidget {
 
 class _PersonRow extends StatelessWidget {
   final ProfileModel profile;
-  final bool isDark;
-  final Color surfaceColor;
-  final Color borderColor;
   final bool showBadge;
 
   const _PersonRow({
     required this.profile,
-    required this.isDark,
-    required this.surfaceColor,
-    required this.borderColor,
     required this.showBadge,
   });
 
@@ -230,14 +186,14 @@ class _PersonRow extends StatelessWidget {
         .join();
 
     final avatarColor = profile.role == UserRole.teacher
-        ? const Color(0xFF7C3AED)
-        : const Color(0xFF2563EB);
+        ? context.colors.accentPurple
+        : context.colors.primary;
 
     return Container(
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: context.colors.surface,
         borderRadius: AppRadius.lgRadius,
-        border: Border.all(color: borderColor),
+        border: Border.all(color: context.colors.border),
       ),
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -253,7 +209,7 @@ class _PersonRow extends StatelessWidget {
             child: Center(
               child: Text(
                 initials,
-                style: AppTextStyles.labelMedium(isDark: isDark)
+                style: context.ts.labelMedium
                     .copyWith(color: avatarColor, fontWeight: FontWeight.w700),
               ),
             ),
@@ -264,14 +220,12 @@ class _PersonRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(profile.name,
-                    style: AppTextStyles.bodyMedium(isDark: isDark)
+                    style: context.ts.bodyMedium
                         .copyWith(fontWeight: FontWeight.w600),
                     overflow: TextOverflow.ellipsis),
                 Text(profile.email,
-                    style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-                        color: isDark
-                            ? AppColors.textSecondaryDark
-                            : AppColors.textSecondaryLight),
+                    style: context.ts.bodySmall.copyWith(
+                        color: context.colors.textSecondary),
                     overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -280,7 +234,6 @@ class _PersonRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             _Badge(
               label: profile.mustChangePassword ? 'Pending' : 'Active',
-              isDark: isDark,
               isPending: profile.mustChangePassword,
             ),
           ],
@@ -292,17 +245,16 @@ class _PersonRow extends StatelessWidget {
 
 class _Badge extends StatelessWidget {
   final String label;
-  final bool isDark;
   final bool isPending;
 
   const _Badge(
-      {required this.label, required this.isDark, required this.isPending});
+      {required this.label, required this.isPending});
 
   @override
   Widget build(BuildContext context) {
     final color = isPending
-        ? (isDark ? AppColors.warningDark : AppColors.warningLight)
-        : (isDark ? AppColors.successDark : AppColors.successLight);
+        ? (context.colors.warning)
+        : (context.colors.success);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -314,7 +266,7 @@ class _Badge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.labelSmall(isDark: isDark)
+        style: context.ts.labelSmall
             .copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
@@ -323,9 +275,8 @@ class _Badge extends StatelessWidget {
 
 class _EmptyHint extends StatelessWidget {
   final String text;
-  final bool isDark;
 
-  const _EmptyHint({required this.text, required this.isDark});
+  const _EmptyHint({required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -333,10 +284,8 @@ class _EmptyHint extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Text(
         text,
-        style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-            color: isDark
-                ? AppColors.textSecondaryDark
-                : AppColors.textSecondaryLight),
+        style: context.ts.bodySmall.copyWith(
+            color: context.colors.textSecondary),
       ),
     );
   }

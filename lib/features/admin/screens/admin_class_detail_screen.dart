@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../app/router/app_router.dart';
@@ -23,7 +22,7 @@ class _AdminClassDetailScreenState
   bool _isDeleting = false;
 
   Future<void> _addMember(
-      BuildContext context, ClassModel cls, bool isDark, Color primaryColor) async {
+      BuildContext context, ClassModel cls) async {
     final allProfiles =
         await ref.read(supabaseServiceProvider).fetchAllProfiles();
     final existing = {...cls.teachers.map((p) => p.id), ...cls.students.map((p) => p.id)};
@@ -44,7 +43,7 @@ class _AdminClassDetailScreenState
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (_) => DraggableScrollableSheet(
@@ -54,8 +53,6 @@ class _AdminClassDetailScreenState
         builder: (_, controller) => _AddMemberSheet(
           classId: widget.classId,
           available: available,
-          isDark: isDark,
-          primaryColor: primaryColor,
           onAdded: () {
             ref.invalidate(classDetailProvider(widget.classId));
             ref.read(classesProvider.notifier).reload();
@@ -67,37 +64,29 @@ class _AdminClassDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final errorColor = isDark ? AppColors.errorDark : AppColors.errorLight;
-
     final classAsync = ref.watch(classDetailProvider(widget.classId));
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left, size: 28,
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+              color: context.colors.textPrimary),
           onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.adminClasses),
         ),
         title: classAsync.when(
-          data: (c) => Text(c.name, style: AppTextStyles.h4(isDark: isDark)),
-          loading: () => Text('Class', style: AppTextStyles.h4(isDark: isDark)),
-          error: (_, __) => Text('Class', style: AppTextStyles.h4(isDark: isDark)),
+          data: (c) => Text(c.name, style: context.ts.h4),
+          loading: () => Text('Class', style: context.ts.h4),
+          error: (_, __) => Text('Class', style: context.ts.h4),
         ),
         actions: [
           classAsync.when(
             data: (c) => IconButton(
-              icon: Icon(Icons.edit_outlined, color: primaryColor),
-              onPressed: () => _showRenameSheet(context, c, isDark, primaryColor),
+              icon: Icon(Icons.edit_outlined, color: context.colors.primary),
+              onPressed: () => _showRenameSheet(context, c),
             ),
             loading: () => const SizedBox.shrink(),
             error: (_, __) => const SizedBox.shrink(),
@@ -108,10 +97,10 @@ class _AdminClassDetailScreenState
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(Icons.delete_outline, color: errorColor),
+                : Icon(Icons.delete_outline, color: context.colors.error),
             onPressed: _isDeleting
                 ? null
-                : () => _confirmDelete(context, isDark, errorColor),
+                : () => _confirmDelete(context),
           ),
         ],
       ),
@@ -124,48 +113,36 @@ class _AdminClassDetailScreenState
             children: [
               _SectionHeader(
                 title: 'Teachers (${cls.teachers.length})',
-                isDark: isDark,
                 action: TextButton.icon(
-                  onPressed: () => _addMember(context, cls, isDark, primaryColor),
-                  icon: Icon(Icons.person_add_outlined, size: 16, color: primaryColor),
-                  label: Text('Add', style: TextStyle(color: primaryColor, fontSize: 13)),
+                  onPressed: () => _addMember(context, cls),
+                  icon: Icon(Icons.person_add_outlined, size: 16, color: context.colors.primary),
+                  label: Text('Add', style: TextStyle(color: context.colors.primary, fontSize: 13)),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
               if (cls.teachers.isEmpty)
-                _EmptyHint(text: 'No teachers in this class', isDark: isDark, textSecondary: textSecondary)
+                const _EmptyHint(text: 'No teachers in this class')
               else
                 ...cls.teachers.map((p) => _MemberTile(
                       profile: p,
-                      isDark: isDark,
-                      surfaceColor: surfaceColor,
-                      borderColor: borderColor,
-                      textSecondary: textSecondary,
-                      errorColor: errorColor,
                       onRemove: () => _removeMember(cls, p),
                     )),
 
               const SizedBox(height: AppSpacing.xl),
               _SectionHeader(
                 title: 'Students (${cls.students.length})',
-                isDark: isDark,
                 action: TextButton.icon(
-                  onPressed: () => _addMember(context, cls, isDark, primaryColor),
-                  icon: Icon(Icons.person_add_outlined, size: 16, color: primaryColor),
-                  label: Text('Add', style: TextStyle(color: primaryColor, fontSize: 13)),
+                  onPressed: () => _addMember(context, cls),
+                  icon: Icon(Icons.person_add_outlined, size: 16, color: context.colors.primary),
+                  label: Text('Add', style: TextStyle(color: context.colors.primary, fontSize: 13)),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
               if (cls.students.isEmpty)
-                _EmptyHint(text: 'No students in this class', isDark: isDark, textSecondary: textSecondary)
+                const _EmptyHint(text: 'No students in this class')
               else
                 ...cls.students.map((p) => _MemberTile(
                       profile: p,
-                      isDark: isDark,
-                      surfaceColor: surfaceColor,
-                      borderColor: borderColor,
-                      textSecondary: textSecondary,
-                      errorColor: errorColor,
                       onRemove: () => _removeMember(cls, p),
                     )),
             ],
@@ -174,9 +151,9 @@ class _AdminClassDetailScreenState
       ),
       floatingActionButton: classAsync.maybeWhen(
         data: (cls) => FloatingActionButton.extended(
-          onPressed: () => _addMember(context, cls, isDark, primaryColor),
-          backgroundColor: primaryColor,
-          foregroundColor: AppColors.textInverseLight,
+          onPressed: () => _addMember(context, cls),
+          backgroundColor: context.colors.primary,
+          foregroundColor: context.colors.onPrimary,
           icon: const Icon(Icons.person_add_outlined),
           label: const Text('Add Member'),
         ),
@@ -202,12 +179,12 @@ class _AdminClassDetailScreenState
     }
   }
 
-  void _showRenameSheet(BuildContext context, ClassModel cls, bool isDark, Color primaryColor) {
+  void _showRenameSheet(BuildContext context, ClassModel cls) {
     final ctrl = TextEditingController(text: cls.name);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) => Padding(
@@ -221,13 +198,13 @@ class _AdminClassDetailScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Rename Class',
-                style: AppTextStyles.bodyLarge(isDark: isDark)
+                style: context.ts.bodyLarge
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: AppSpacing.xl),
             TextField(
               controller: ctrl,
               autofocus: true,
-              style: AppTextStyles.bodyMedium(isDark: isDark),
+              style: context.ts.bodyMedium,
             ),
             const SizedBox(height: AppSpacing.xl),
             SizedBox(
@@ -254,12 +231,12 @@ class _AdminClassDetailScreenState
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: AppColors.textInverseLight,
+                  backgroundColor: context.colors.primary,
+                  foregroundColor: context.colors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: AppRadius.buttonRadius),
                 ),
-                child: Text('Save', style: AppTextStyles.button()),
+                child: Text('Save', style: context.ts.button),
               ),
             ),
           ],
@@ -268,7 +245,7 @@ class _AdminClassDetailScreenState
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, bool isDark, Color errorColor) async {
+  Future<void> _confirmDelete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
@@ -282,7 +259,7 @@ class _AdminClassDetailScreenState
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete', style: TextStyle(color: errorColor)),
+            child: Text('Delete', style: TextStyle(color: context.colors.error)),
           ),
         ],
       ),
@@ -310,21 +287,14 @@ class _AdminClassDetailScreenState
 class _AddMemberSheet extends ConsumerWidget {
   final String classId;
   final List<ProfileModel> available;
-  final bool isDark;
-  final Color primaryColor;
   final VoidCallback onAdded;
   const _AddMemberSheet(
       {required this.classId,
       required this.available,
-      required this.isDark,
-      required this.primaryColor,
       required this.onAdded});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
 
     return Column(
       children: [
@@ -332,7 +302,7 @@ class _AddMemberSheet extends ConsumerWidget {
         Container(
           width: 40,
           height: 4,
-          decoration: BoxDecoration(color: borderColor, borderRadius: AppRadius.fullRadius),
+          decoration: BoxDecoration(color: context.colors.border, borderRadius: AppRadius.fullRadius),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding,
@@ -340,7 +310,7 @@ class _AddMemberSheet extends ConsumerWidget {
           child: Row(
             children: [
               Text('Add Member',
-                  style: AppTextStyles.bodyLarge(isDark: isDark)
+                  style: context.ts.bodyLarge
                       .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
             ],
           ),
@@ -374,18 +344,18 @@ class _AddMemberSheet extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     borderRadius: AppRadius.smRadius,
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Row(
                     children: [
                       CircleAvatar(
                         radius: 16,
-                        backgroundColor: primaryColor.withValues(alpha: 0.1),
+                        backgroundColor: context.colors.primary.withValues(alpha: 0.1),
                         child: Text(
                           p.name.isNotEmpty ? p.name[0].toUpperCase() : '?',
-                          style: TextStyle(color: primaryColor, fontSize: 13,
+                          style: TextStyle(color: context.colors.primary, fontSize: 13,
                               fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -395,15 +365,15 @@ class _AddMemberSheet extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(p.name,
-                                style: AppTextStyles.bodySmall(isDark: isDark)
+                                style: context.ts.bodySmall
                                     .copyWith(fontWeight: FontWeight.w600)),
                             Text(p.role.name,
-                                style: AppTextStyles.labelSmall(isDark: isDark)
-                                    .copyWith(color: textSecondary)),
+                                style: context.ts.labelSmall
+                                    .copyWith(color: context.colors.textSecondary)),
                           ],
                         ),
                       ),
-                      Icon(Icons.add_circle_outline, color: primaryColor, size: 20),
+                      Icon(Icons.add_circle_outline, color: context.colors.primary, size: 20),
                     ],
                   ),
                 ),
@@ -420,16 +390,15 @@ class _AddMemberSheet extends ConsumerWidget {
 
 class _SectionHeader extends StatelessWidget {
   final String title;
-  final bool isDark;
   final Widget? action;
-  const _SectionHeader({required this.title, required this.isDark, this.action});
+  const _SectionHeader({required this.title, this.action});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Text(title,
-            style: AppTextStyles.bodyLarge(isDark: isDark)
+            style: context.ts.bodyLarge
                 .copyWith(fontWeight: FontWeight.w700, fontSize: 14)),
         const Spacer(),
         if (action != null) action!,
@@ -440,37 +409,25 @@ class _SectionHeader extends StatelessWidget {
 
 class _EmptyHint extends StatelessWidget {
   final String text;
-  final bool isDark;
-  final Color textSecondary;
   const _EmptyHint(
-      {required this.text, required this.isDark, required this.textSecondary});
+      {required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Text(text,
-          style: AppTextStyles.bodySmall(isDark: isDark)
-              .copyWith(color: textSecondary)),
+          style: context.ts.bodySmall
+              .copyWith(color: context.colors.textSecondary)),
     );
   }
 }
 
 class _MemberTile extends StatelessWidget {
   final ProfileModel profile;
-  final bool isDark;
-  final Color surfaceColor;
-  final Color borderColor;
-  final Color textSecondary;
-  final Color errorColor;
   final VoidCallback onRemove;
   const _MemberTile(
       {required this.profile,
-      required this.isDark,
-      required this.surfaceColor,
-      required this.borderColor,
-      required this.textSecondary,
-      required this.errorColor,
       required this.onRemove});
 
   @override
@@ -480,29 +437,29 @@ class _MemberTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: context.colors.surface,
         borderRadius: AppRadius.smRadius,
-        border: Border.all(color: borderColor),
+        border: Border.all(color: context.colors.border),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 14,
-            backgroundColor: textSecondary.withValues(alpha: 0.15),
+            backgroundColor: context.colors.textSecondary.withValues(alpha: 0.15),
             child: Text(
               profile.name.isNotEmpty ? profile.name[0].toUpperCase() : '?',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600,
-                  color: textSecondary),
+                  color: context.colors.textSecondary),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(profile.name,
-                style: AppTextStyles.bodySmall(isDark: isDark)
+                style: context.ts.bodySmall
                     .copyWith(fontWeight: FontWeight.w500)),
           ),
           IconButton(
-            icon: Icon(Icons.remove_circle_outline, color: errorColor, size: 18),
+            icon: Icon(Icons.remove_circle_outline, color: context.colors.error, size: 18),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             onPressed: onRemove,

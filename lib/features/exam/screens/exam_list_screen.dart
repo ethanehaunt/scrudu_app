@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../shared/models/exam_model.dart';
 import '../../../shared/widgets/student_bottom_nav.dart';
@@ -30,13 +29,9 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final examsAsync = ref.watch(examsProvider);
     final isLoading = examsAsync.isLoading;
     final exams = ref.watch(publishedExamsProvider);
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     // Filter by search
     var filtered = exams.where((e) =>
@@ -55,7 +50,7 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
     }
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -70,48 +65,42 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Available Exams', style: AppTextStyles.h2(isDark: isDark)),
+                  Text('Available Exams', style: context.ts.h2),
                   const SizedBox(height: AppSpacing.lg),
 
                   // Search field (white bg)
                   TextField(
                     controller: _searchCtrl,
-                    style: AppTextStyles.bodyMedium(isDark: isDark),
+                    style: context.ts.bodyMedium,
                     onChanged: (v) => setState(() => _searchQuery = v),
                     decoration: InputDecoration(
                       hintText: 'Search exams...',
                       filled: true,
-                      fillColor: surfaceColor,
+                      fillColor: context.colors.surface,
                       border: OutlineInputBorder(
                         borderRadius: AppRadius.fullRadius,
                         borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight),
+                            color: context.colors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: AppRadius.fullRadius,
                         borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight),
+                            color: context.colors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: AppRadius.fullRadius,
                         borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.primaryDark
-                                : AppColors.primaryLight,
+                            color: context.colors.primary,
                             width: 1.5),
                       ),
                       prefixIcon: Padding(
                         padding: const EdgeInsets.only(left: 8),
-                        child: Icon(Icons.search, color: textSecondary, size: 24),
+                        child: Icon(Icons.search, color: context.colors.textSecondary, size: 24),
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
                               tooltip: 'Clear search',
-                              icon: Icon(Icons.close, color: textSecondary, size: 18),
+                              icon: Icon(Icons.close, color: context.colors.textSecondary, size: 18),
                               onPressed: () {
                                 _searchCtrl.clear();
                                 setState(() => _searchQuery = '');
@@ -130,8 +119,7 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
                         _FilterChip(
                           label: 'Newest',
                           selected: _sortBy == 'newest',
-                          isDark: isDark,
-                          surfaceBg: surfaceColor,
+                          surfaceBg: context.colors.surface,
                           onTap: () => setState(
                               () => _sortBy = _sortBy == 'newest' ? '' : 'newest'),
                         ),
@@ -139,8 +127,7 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
                         _FilterChip(
                           label: 'By Marks',
                           selected: _sortBy == 'marks',
-                          isDark: isDark,
-                          surfaceBg: surfaceColor,
+                          surfaceBg: context.colors.surface,
                           onTap: () => setState(
                               () => _sortBy = _sortBy == 'marks' ? '' : 'marks'),
                         ),
@@ -148,8 +135,7 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
                         _FilterChip(
                           label: 'By Duration',
                           selected: _sortBy == 'duration',
-                          isDark: isDark,
-                          surfaceBg: surfaceColor,
+                          surfaceBg: context.colors.surface,
                           onTap: () => setState(() =>
                               _sortBy = _sortBy == 'duration' ? '' : 'duration'),
                         ),
@@ -177,16 +163,16 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.assignment_outlined,
-                              size: 56, color: textSecondary),
+                              size: 56, color: context.colors.textSecondary),
                           const SizedBox(height: AppSpacing.lg),
                           Text('No exams found',
-                              style: AppTextStyles.h4(isDark: isDark)),
+                              style: context.ts.h4),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             _searchQuery.isNotEmpty
                                 ? 'Try a different search term'
                                 : 'No published exams yet',
-                            style: AppTextStyles.bodyMedium(isDark: isDark),
+                            style: context.ts.bodyMedium,
                           ),
                         ],
                       ),
@@ -203,7 +189,6 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
                           const SizedBox(height: AppSpacing.md),
                       itemBuilder: (ctx, i) => _ExamCard(
                         exam: filtered[i],
-                        isDark: isDark,
                         onTap: () => context.go(
                           AppRoutes.studentExamDetailsPath(filtered[i].id),
                         ),
@@ -224,24 +209,18 @@ class _ExamListScreenState extends ConsumerState<ExamListScreen> {
 class _FilterChip extends StatelessWidget {
   final String label;
   final bool selected;
-  final bool isDark;
   final Color surfaceBg;
   final VoidCallback onTap;
 
   const _FilterChip({
     required this.label,
     required this.selected,
-    required this.isDark,
     required this.surfaceBg,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     return GestureDetector(
       onTap: onTap,
@@ -253,19 +232,19 @@ class _FilterChip extends StatelessWidget {
           color: surfaceBg,
           borderRadius: AppRadius.fullRadius,
           border: Border.all(
-              color: selected ? primary : border, width: selected ? 1.5 : 1),
+              color: selected ? context.colors.primary : context.colors.border, width: selected ? 1.5 : 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              Icon(Icons.check, size: 12, color: primary),
+              Icon(Icons.check, size: 12, color: context.colors.primary),
               const SizedBox(width: 4),
             ],
             Text(
               label,
-              style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-                color: selected ? primary : textSecondary,
+              style: context.ts.labelSmall.copyWith(
+                color: selected ? context.colors.primary : context.colors.textSecondary,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
@@ -280,23 +259,18 @@ class _FilterChip extends StatelessWidget {
 
 class _ExamCard extends StatelessWidget {
   final ExamModel exam;
-  final bool isDark;
   final VoidCallback onTap;
 
   const _ExamCard({
     required this.exam,
-    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primary = isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Material(
-      color: surface,
+      color: context.colors.surface,
       borderRadius: AppRadius.mdRadius,
       child: InkWell(
         onTap: onTap,
@@ -305,7 +279,7 @@ class _ExamCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             borderRadius: AppRadius.mdRadius,
-            border: Border.all(color: border),
+            border: Border.all(color: context.colors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,7 +291,7 @@ class _ExamCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       exam.title,
-                      style: AppTextStyles.bodyLarge(isDark: isDark).copyWith(
+                      style: context.ts.bodyLarge.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 2,
@@ -333,7 +307,7 @@ class _ExamCard extends StatelessWidget {
               // Description
               Text(
                 exam.description,
-                style: AppTextStyles.bodySmall(isDark: isDark),
+                style: context.ts.bodySmall,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -344,31 +318,23 @@ class _ExamCard extends StatelessWidget {
                 children: [
                   Icon(Icons.calendar_today_outlined,
                       size: 12,
-                      color: isDark
-                          ? AppColors.textTertiaryDark
-                          : AppColors.textTertiaryLight),
+                      color: context.colors.textTertiary),
                   const SizedBox(width: 4),
                   Text(
                     _formatDate(exam.createdAt),
-                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-                        color: isDark
-                            ? AppColors.textTertiaryDark
-                            : AppColors.textTertiaryLight,
+                    style: context.ts.labelSmall.copyWith(
+                        color: context.colors.textTertiary,
                         fontSize: 11),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Icon(Icons.person_outline,
                       size: 12,
-                      color: isDark
-                          ? AppColors.textTertiaryDark
-                          : AppColors.textTertiaryLight),
+                      color: context.colors.textTertiary),
                   const SizedBox(width: 4),
                   Text(
                     exam.teacherName ?? 'Teacher',
-                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-                        color: isDark
-                            ? AppColors.textTertiaryDark
-                            : AppColors.textTertiaryLight,
+                    style: context.ts.labelSmall.copyWith(
+                        color: context.colors.textTertiary,
                         fontSize: 11),
                   ),
                 ],
@@ -383,23 +349,19 @@ class _ExamCard extends StatelessWidget {
                   _InfoBadge(
                     icon: Icons.help_outline,
                     label: '${exam.questionCount} questions',
-                    isDark: isDark,
                   ),
                   _InfoBadge(
                     icon: Icons.timer_outlined,
                     label: '${exam.durationMinutes} mins',
-                    isDark: isDark,
                   ),
                   _InfoBadge(
                     icon: Icons.star_outline,
                     label: '${exam.totalMarks} marks',
-                    isDark: isDark,
                   ),
                   _InfoBadge(
                     icon: Icons.verified_outlined,
                     label: 'Pass: 70%',
-                    isDark: isDark,
-                    accent: primary,
+                    accent: context.colors.primary,
                   ),
                 ],
               ),
@@ -424,33 +386,28 @@ String _formatDate(DateTime dt) {
 class _InfoBadge extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isDark;
   final Color? accent;
 
   const _InfoBadge({
     required this.icon,
     required this.label,
-    required this.isDark,
     this.accent,
   });
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
-    final iconColor = accent ?? textSecondary;
-    final textColor = accent ?? textSecondary;
+    final iconColor = accent ?? context.colors.textSecondary;
+    final textColor = accent ?? context.colors.textSecondary;
     final bgColor = accent != null
         ? accent!.withValues(alpha: 0.08)
-        : surface;
+        : context.colors.surface;
 
     return Container(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
-        color: bgColor,
+        color: context.colors.background,
         borderRadius: AppRadius.smRadius,
       ),
       child: Row(
@@ -459,7 +416,7 @@ class _InfoBadge extends StatelessWidget {
           Icon(icon, size: 13, color: iconColor),
           const SizedBox(width: 4),
           Text(label,
-              style: AppTextStyles.labelSmall(isDark: isDark)
+              style: context.ts.labelSmall
                   .copyWith(color: textColor)),
         ],
       ),

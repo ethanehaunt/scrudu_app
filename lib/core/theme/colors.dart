@@ -75,6 +75,28 @@ class AppColors {
   static const Color closedDark = Color(0xFF374151);
   static const Color closedTextDark = Color(0xFFD1D5DB);
 
+  // Accent / Categorical Colors — Light
+  static const Color accentPurple = Color(0xFF7C3AED);
+  static const Color accentGreen = Color(0xFF059669);
+  static const Color accentAmber = Color(0xFFD97706);
+  static const Color accentPink = Color(0xFFEC4899);
+  static const Color accentIndigo = Color(0xFF6366F1);
+  static const Color bookmark = Color(0xFFFBBF24);
+
+  // Accent / Categorical Colors — Dark
+  static const Color accentPurpleDark = Color(0xFF8B5CF6);
+  static const Color accentGreenDark = Color(0xFF10B981);
+  static const Color accentAmberDark = Color(0xFFF59E0B);
+  static const Color accentPinkDark = Color(0xFFF472B6);
+  static const Color accentIndigoDark = Color(0xFF818CF8);
+  static const Color bookmarkDark = Color(0xFFFCD34D);
+
+  // Status Badge — Active/Live (published exams)
+  static const Color activeBgLight = Color(0xFFDBEAFE);
+  static const Color activeTextLight = Color(0xFF1D4ED8);
+  static const Color activeBgDark = Color(0xFF1E3A5F);
+  static const Color activeTextDark = Color(0xFF93C5FD);
+
   // Overlay Colors
   static const Color overlay10 = Color(0x1A000000);
   static const Color overlay20 = Color(0x33000000);

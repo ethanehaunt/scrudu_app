@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../shared/models/profile_model.dart';
 import '../../../app/router/app_router.dart';
@@ -133,13 +132,8 @@ class _OtpVerificationScreenState
     }
   }
 
-  Widget _buildOtpBoxes(bool isDark) {
-    final borderColor =
-        isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final bgColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final textStyle = AppTextStyles.h3(isDark: isDark);
+  Widget _buildOtpBoxes() {
+final textStyle = context.ts.h3;
 
     final digits = _otpController.text.padRight(6).split('');
     final currentPos = _otpController.text.length.clamp(0, 6);
@@ -159,16 +153,16 @@ class _OtpVerificationScreenState
                 width: 48,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: bgColor,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isActive ? primaryColor : borderColor,
+                    color: isActive ? context.colors.primary : context.colors.border,
                     width: isActive ? 2 : 1,
                   ),
                   boxShadow: isActive
                       ? [
                           BoxShadow(
-                            color: primaryColor.withValues(alpha: 0.2),
+                            color: context.colors.primary.withValues(alpha: 0.2),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           )
@@ -207,32 +201,21 @@ class _OtpVerificationScreenState
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final bgColor =
-        isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final infoColor = isDark ? AppColors.infoDark : AppColors.infoLight;
-
     final email = _userEmail;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.surface,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left,
               size: 28,
-              color: isDark
-                  ? AppColors.textPrimaryDark
-                  : AppColors.textPrimaryLight),
+              color: context.colors.textPrimary),
           onPressed: () => context.pop(),
         ),
-        title: Text('Verify Email', style: AppTextStyles.h4(isDark: isDark)),
+        title: Text('Verify Email', style: context.ts.h4),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -242,12 +225,12 @@ class _OtpVerificationScreenState
             children: [
               RichText(
                 text: TextSpan(
-                  style: AppTextStyles.bodyMedium(isDark: isDark),
+                  style: context.ts.bodyMedium,
                   children: [
                     const TextSpan(text: 'We sent a 6-digit code to '),
                     TextSpan(
                       text: email,
-                      style: AppTextStyles.bodyMedium(isDark: isDark).copyWith(
+                      style: context.ts.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700),
                     ),
                   ],
@@ -259,20 +242,20 @@ class _OtpVerificationScreenState
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: infoColor.withValues(alpha: 0.1),
+                  color: context.colors.info.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: infoColor.withValues(alpha: 0.3)),
+                  border: Border.all(color: context.colors.info.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
                     Icon(Icons.info_outline_rounded,
-                        color: infoColor, size: 18),
+                        color: context.colors.info, size: 18),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         'Code expires in 10 minutes. Check your spam folder.',
-                        style: AppTextStyles.bodySmall(isDark: isDark)
-                            .copyWith(color: infoColor),
+                        style: context.ts.bodySmall
+                            .copyWith(color: context.colors.info),
                       ),
                     ),
                   ],
@@ -281,7 +264,7 @@ class _OtpVerificationScreenState
               const SizedBox(height: AppSpacing.xl),
 
               // OTP boxes
-              _buildOtpBoxes(isDark),
+              _buildOtpBoxes(),
               const SizedBox(height: AppSpacing.lg),
 
               // Resend row
@@ -289,22 +272,22 @@ class _OtpVerificationScreenState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text("Didn't get it? ",
-                      style: AppTextStyles.bodyMedium(isDark: isDark)
-                          .copyWith(color: textSecondary)),
+                      style: context.ts.bodyMedium
+                          .copyWith(color: context.colors.textSecondary)),
                   if (_secondsLeft > 0)
                     Text(
                       'Resend in 0:${_secondsLeft.toString().padLeft(2, '0')}',
-                      style: AppTextStyles.bodyMedium(isDark: isDark)
-                          .copyWith(color: textSecondary),
+                      style: context.ts.bodyMedium
+                          .copyWith(color: context.colors.textSecondary),
                     )
                   else
                     GestureDetector(
                       onTap: _isSending ? null : _sendOtp,
                       child: Text(
                         _isSending ? 'Sending...' : 'Resend',
-                        style: AppTextStyles.bodyMedium(isDark: isDark)
+                        style: context.ts.bodyMedium
                             .copyWith(
-                                color: primaryColor,
+                                color: context.colors.primary,
                                 fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -318,7 +301,7 @@ class _OtpVerificationScreenState
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _verify,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
+                    backgroundColor: context.colors.primary,
                   ),
                   child: _isLoading
                       ? const SizedBox(
@@ -327,7 +310,7 @@ class _OtpVerificationScreenState
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : Text('Verify', style: AppTextStyles.button()),
+                      : Text('Verify', style: context.ts.button),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -338,8 +321,8 @@ class _OtpVerificationScreenState
                 },
                 child: Text(
                   'Wrong account?',
-                  style: AppTextStyles.bodyMedium(isDark: isDark)
-                      .copyWith(color: textSecondary),
+                  style: context.ts.bodyMedium
+                      .copyWith(color: context.colors.textSecondary),
                 ),
               ),
             ],

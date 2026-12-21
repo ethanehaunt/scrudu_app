@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
 import 'app_button.dart';
 
 class EmptyStateWidget extends StatelessWidget {
@@ -21,8 +20,6 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxxl),
@@ -32,20 +29,20 @@ class EmptyStateWidget extends StatelessWidget {
             Icon(
               icon,
               size: AppSpacing.iconXLarge,
-              color: AppColors.getTextTertiary(isDark),
+              color: context.colors.textTertiary,
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               title,
-              style: AppTextStyles.h5(isDark: isDark),
+              style: context.ts.h5,
               textAlign: TextAlign.center,
             ),
             if (description != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
                 description!,
-                style: AppTextStyles.bodyMedium(isDark: isDark).copyWith(
-                  color: AppColors.getTextSecondary(isDark),
+                style: context.ts.bodyMedium.copyWith(
+                  color: context.colors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 
@@ -63,14 +62,13 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final attempts = ref.watch(studentAttemptsListProvider);
     final attempt = attempts.where((a) => a.id == widget.attemptId).firstOrNull;
 
     if (attempt == null) {
       return Scaffold(
-        body: Center(child: Text('Result not found', style: AppTextStyles.bodyLarge(isDark: isDark))),
+        body: Center(child: Text('Result not found', style: context.ts.bodyLarge)),
       );
     }
 
@@ -78,14 +76,10 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
     final threshold = exam?.passThreshold ?? 70;
     final passed = attempt.percentage >= threshold;
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final resultColor = passed ? AppColors.successLight : AppColors.errorLight;
+final resultColor = passed ? context.colors.success : context.colors.error;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: Stack(
         children: [
           // ── Confetti layer (only on pass) ──────────────────────────────
@@ -93,7 +87,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
             AnimatedBuilder(
               animation: _confettiCtrl,
               builder: (ctx, child) => CustomPaint(
-                painter: _ConfettiPainter(_confettiCtrl.value),
+                painter: _ConfettiPainter(_confettiCtrl.value, context.colors.confetti),
                 size: MediaQuery.of(context).size,
               ),
             ),
@@ -138,14 +132,14 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                                       children: [
                                         Text(
                                           '${attempt.percentage.toStringAsFixed(0)}%',
-                                          style: AppTextStyles.h1(isDark: isDark).copyWith(
+                                          style: context.ts.h1.copyWith(
                                             color: resultColor,
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
                                         Text(
                                           '${attempt.score}/${attempt.totalMarks}',
-                                          style: AppTextStyles.bodySmall(isDark: isDark)
+                                          style: context.ts.bodySmall
                                               .copyWith(color: resultColor),
                                         ),
                                       ],
@@ -180,7 +174,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                                       const SizedBox(width: AppSpacing.xs),
                                       Text(
                                         passed ? 'Passed!' : 'Not Passed',
-                                        style: AppTextStyles.labelMedium(isDark: isDark)
+                                        style: context.ts.labelMedium
                                             .copyWith(
                                           color: resultColor,
                                           fontWeight: FontWeight.w700,
@@ -195,7 +189,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                                   passed
                                       ? 'Great work! You cleared the passing mark.'
                                       : 'You need $threshold% to pass. Give it another try!',
-                                  style: AppTextStyles.bodyMedium(isDark: isDark),
+                                  style: context.ts.bodyMedium,
                                   textAlign: TextAlign.center,
                                 ),
 
@@ -203,10 +197,8 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     exam.title,
-                                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-                                      color: isDark
-                                          ? AppColors.textSecondaryDark
-                                          : AppColors.textSecondaryLight,
+                                    style: context.ts.labelSmall.copyWith(
+                                      color: context.colors.textSecondary,
                                     ),
                                     textAlign: TextAlign.center,
                                   ),
@@ -233,42 +225,38 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                             return Container(
                               padding: const EdgeInsets.all(AppSpacing.lg),
                               decoration: BoxDecoration(
-                                color: surfaceColor,
+                                color: context.colors.surface,
                                 borderRadius: AppRadius.lgRadius,
-                                border: Border.all(color: borderColor),
+                                border: Border.all(color: context.colors.border),
                               ),
                               child: Row(
                                 children: [
                                   _ResultStat(
                                     icon: Icons.check_circle_outline,
-                                    iconColor: AppColors.successLight,
+                                    iconColor: context.colors.success,
                                     label: 'Correct',
                                     value: '${attempt.answers.where((a) => a.isCorrect).length}',
-                                    isDark: isDark,
                                   ),
-                                  _VerticalDivider(color: borderColor),
+                                  _VerticalDivider(color: context.colors.border),
                                   _ResultStat(
                                     icon: Icons.cancel_outlined,
-                                    iconColor: AppColors.errorLight,
+                                    iconColor: context.colors.error,
                                     label: 'Wrong',
                                     value: '${attempt.answers.where((a) => !a.isCorrect && a.selectedOptionId != null).length}',
-                                    isDark: isDark,
                                   ),
-                                  _VerticalDivider(color: borderColor),
+                                  _VerticalDivider(color: context.colors.border),
                                   _ResultStat(
                                     icon: Icons.remove_circle_outline,
-                                    iconColor: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                                    iconColor: context.colors.textSecondary,
                                     label: 'Skipped',
                                     value: '$skipped',
-                                    isDark: isDark,
                                   ),
-                                  _VerticalDivider(color: borderColor),
+                                  _VerticalDivider(color: context.colors.border),
                                   _ResultStat(
                                     icon: Icons.timer_outlined,
-                                    iconColor: primaryColor,
+                                    iconColor: context.colors.primary,
                                     label: 'Time',
                                     value: timeStr,
-                                    isDark: isDark,
                                   ),
                                 ],
                               ),
@@ -297,13 +285,13 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                               AppRoutes.examReviewPath(attempt.id),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryColor,
-                              foregroundColor: AppColors.textInverseLight,
+                              backgroundColor: context.colors.primary,
+                              foregroundColor: context.colors.onPrimary,
                               shape: RoundedRectangleBorder(
                                   borderRadius: AppRadius.buttonRadius),
                             ),
                             child: Text('Review Answers',
-                                style: AppTextStyles.button()),
+                                style: context.ts.button),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
@@ -315,8 +303,8 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
                           ),
                           child: Text(
                             'Back to Dashboard',
-                            style: AppTextStyles.bodyMedium(isDark: isDark)
-                                .copyWith(color: primaryColor),
+                            style: context.ts.bodyMedium
+                                .copyWith(color: context.colors.primary),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
@@ -337,20 +325,15 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen>
 
 class _ConfettiPainter extends CustomPainter {
   final double progress;
+  final List<Color> colors;
 
-  _ConfettiPainter(this.progress);
+  _ConfettiPainter(this.progress, this.colors);
 
   static final _rng = math.Random(42);
   static final _pieces = List.generate(60, (i) {
     return (
       x: _rng.nextDouble(),
-      color: [
-        const Color(0xFF6366F1),
-        const Color(0xFF22C55E),
-        const Color(0xFFF59E0B),
-        const Color(0xFFEC4899),
-        const Color(0xFF3B82F6),
-      ][i % 5],
+      colorIndex: i,
       size: 4.0 + _rng.nextDouble() * 6,
       speed: 0.3 + _rng.nextDouble() * 0.7,
       wobble: _rng.nextDouble() * math.pi * 2,
@@ -367,7 +350,7 @@ class _ConfettiPainter extends CustomPainter {
       final x = piece.x * size.width +
           math.sin(piece.wobble + progress * math.pi * 3) * 24;
       final opacity = progress < 0.7 ? 1.0 : (1 - progress) / 0.3;
-      paint.color = piece.color.withValues(alpha: opacity);
+      paint.color = colors[piece.colorIndex % colors.length].withValues(alpha: opacity);
 
       canvas.save();
       canvas.translate(x, y);
@@ -388,7 +371,8 @@ class _ConfettiPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ConfettiPainter old) => old.progress != progress;
+  bool shouldRepaint(_ConfettiPainter old) =>
+      old.progress != progress || old.colors != colors;
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -398,14 +382,12 @@ class _ResultStat extends StatelessWidget {
   final Color iconColor;
   final String label;
   final String value;
-  final bool isDark;
 
   const _ResultStat({
     required this.icon,
     required this.iconColor,
     required this.label,
     required this.value,
-    required this.isDark,
   });
 
   @override
@@ -415,9 +397,9 @@ class _ResultStat extends StatelessWidget {
         children: [
           Icon(icon, color: iconColor, size: 22),
           const SizedBox(height: AppSpacing.xs),
-          Text(value, style: AppTextStyles.h4(isDark: isDark)),
+          Text(value, style: context.ts.h4),
           Text(label,
-              style: AppTextStyles.labelSmall(isDark: isDark),
+              style: context.ts.labelSmall,
               textAlign: TextAlign.center),
         ],
       ),

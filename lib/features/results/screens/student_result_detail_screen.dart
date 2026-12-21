@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../exam/services/export_service.dart';
@@ -13,7 +12,6 @@ class StudentResultDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final allAttempts = ref.watch(studentAttemptsListProvider);
 
@@ -22,27 +20,22 @@ class StudentResultDetailScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(),
         body: Center(child: Text('Result not found',
-            style: AppTextStyles.bodyLarge(isDark: isDark))),
+            style: context.ts.bodyLarge)),
       );
     }
 
     final exam = exams.where((e) => e.id == attempt.examId).firstOrNull;
     final passed = attempt.percentage >= (exam?.passThreshold ?? 70);
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final resultColor = passed ? AppColors.successLight : AppColors.errorLight;
+final resultColor = passed ? context.colors.success : context.colors.error;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         title: Text('Student Result',
-            style: AppTextStyles.h4(isDark: isDark)),
+            style: context.ts.h4),
         centerTitle: false,
       ),
       body: ListView(
@@ -66,11 +59,11 @@ class StudentResultDetailScreen extends ConsumerWidget {
                     children: [
                       Text(
                         '${attempt.percentage.toStringAsFixed(0)}%',
-                        style: AppTextStyles.h1(isDark: isDark)
+                        style: context.ts.h1
                             .copyWith(color: resultColor, fontSize: 30),
                       ),
                       Text('${attempt.score}/${attempt.totalMarks}',
-                          style: AppTextStyles.bodySmall(isDark: isDark)
+                          style: context.ts.bodySmall
                               .copyWith(color: resultColor)),
                     ],
                   ),
@@ -87,15 +80,15 @@ class StudentResultDetailScreen extends ConsumerWidget {
                   ),
                   child: Text(
                     passed ? 'Passed' : 'Not Passed',
-                    style: AppTextStyles.labelMedium(isDark: isDark).copyWith(
+                    style: context.ts.labelMedium.copyWith(
                         color: resultColor, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 if (exam != null)
                   Text(exam.title,
-                      style: AppTextStyles.labelSmall(isDark: isDark)
-                          .copyWith(color: textSecondary)),
+                      style: context.ts.labelSmall
+                          .copyWith(color: context.colors.textSecondary)),
               ],
             ),
           ),
@@ -105,30 +98,27 @@ class StudentResultDetailScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: surfaceColor,
+              color: context.colors.surface,
               borderRadius: AppRadius.lgRadius,
-              border: Border.all(color: borderColor),
+              border: Border.all(color: context.colors.border),
             ),
             child: Row(
               children: [
                 _Col(
                   value: '${attempt.answers.where((a) => a.isCorrect).length}',
                   label: 'Correct',
-                  color: AppColors.successLight,
-                  isDark: isDark,
+                  color: context.colors.success,
                 ),
-                _VDiv(color: borderColor),
+                _VDiv(color: context.colors.border),
                 _Col(
                   value: '${attempt.answers.where((a) => !a.isCorrect).length}',
                   label: 'Wrong',
-                  color: AppColors.errorLight,
-                  isDark: isDark,
+                  color: context.colors.error,
                 ),
-                _VDiv(color: borderColor),
+                _VDiv(color: context.colors.border),
                 _Col(
                   value: exam != null ? '${exam.durationMinutes}m' : '--',
                   label: 'Duration',
-                  isDark: isDark,
                 ),
               ],
             ),
@@ -136,7 +126,7 @@ class StudentResultDetailScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xxxl),
 
           // ── Answer breakdown ─────────────────────────────────────────
-          Text('Answer Breakdown', style: AppTextStyles.h4(isDark: isDark)),
+          Text('Answer Breakdown', style: context.ts.h4),
           const SizedBox(height: AppSpacing.md),
 
           ...(exam?.questions ?? []).asMap().entries.map((entry) {
@@ -150,12 +140,12 @@ class StudentResultDetailScreen extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: surfaceColor,
+                color: context.colors.surface,
                 borderRadius: AppRadius.smRadius,
                 border: Border.all(
                   color: isCorrect
-                      ? AppColors.successLight.withValues(alpha: 0.35)
-                      : AppColors.errorLight.withValues(alpha: 0.35),
+                      ? context.colors.success.withValues(alpha: 0.35)
+                      : context.colors.error.withValues(alpha: 0.35),
                 ),
               ),
               child: Row(
@@ -165,15 +155,15 @@ class StudentResultDetailScreen extends ConsumerWidget {
                         ? Icons.check_circle_rounded
                         : Icons.cancel_rounded,
                     color: isCorrect
-                        ? AppColors.successLight
-                        : AppColors.errorLight,
+                        ? context.colors.success
+                        : context.colors.error,
                     size: 20,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
                       'Q${i + 1}. ${q.text}',
-                      style: AppTextStyles.bodySmall(isDark: isDark),
+                      style: context.ts.bodySmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -185,8 +175,8 @@ class StudentResultDetailScreen extends ConsumerWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: isCorrect
-                          ? AppColors.successLight
-                          : AppColors.errorLight,
+                          ? context.colors.success
+                          : context.colors.error,
                     ),
                   ),
                 ],
@@ -201,12 +191,12 @@ class StudentResultDetailScreen extends ConsumerWidget {
               height: AppSpacing.buttonHeightLarge,
               child: OutlinedButton.icon(
                 onPressed: () => ExportService.exportMarksheet(attempt, exam),
-                icon: Icon(Icons.download_outlined, size: 18, color: primaryColor),
+                icon: Icon(Icons.download_outlined, size: 18, color: context.colors.primary),
                 label: Text('Download Marksheet',
-                    style: AppTextStyles.button().copyWith(color: primaryColor)),
+                    style: context.ts.button.copyWith(color: context.colors.primary)),
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: surfaceColor,
-                  side: BorderSide(color: primaryColor.withValues(alpha: 0.4)),
+                  backgroundColor: context.colors.surface,
+                  side: BorderSide(color: context.colors.primary.withValues(alpha: 0.4)),
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                 ),
               ),
@@ -221,12 +211,12 @@ class StudentResultDetailScreen extends ConsumerWidget {
                   ? context.pop()
                   : context.go(AppRoutes.examResultsListPath(attempt.examId)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: AppColors.textInverseLight,
+                backgroundColor: context.colors.primary,
+                foregroundColor: context.colors.textInverse,
                 shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.buttonRadius),
               ),
-              child: Text('Back to Results', style: AppTextStyles.button()),
+              child: Text('Back to Results', style: context.ts.button),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -240,19 +230,18 @@ class _Col extends StatelessWidget {
   final String value;
   final String label;
   final Color? color;
-  final bool isDark;
 
   const _Col(
-      {required this.value, required this.label, required this.isDark, this.color});
+      {required this.value, required this.label, this.color});
 
   @override
   Widget build(BuildContext context) => Expanded(
         child: Column(
           children: [
             Text(value,
-                style: AppTextStyles.h4(isDark: isDark).copyWith(color: color)),
+                style: context.ts.h4.copyWith(color: color)),
             Text(label,
-                style: AppTextStyles.labelSmall(isDark: isDark),
+                style: context.ts.labelSmall,
                 textAlign: TextAlign.center),
           ],
         ),

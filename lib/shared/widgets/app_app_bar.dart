@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
 
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -27,15 +26,13 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
     return AppBar(
       title: Text(
         title,
-        style: AppTextStyles.h5(isDark: false),
+        style: context.ts.h5.copyWith(color: context.colors.onPrimary),
       ),
-      backgroundColor: AppColors.getPrimary(isDark),
-      foregroundColor: AppColors.textInverseLight,
+      backgroundColor: context.colors.primary,
+      foregroundColor: context.colors.onPrimary,
       elevation: 0,
       automaticallyImplyLeading: showBackButton,
       leading: leading ??

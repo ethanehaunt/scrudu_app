@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../app/router/app_router.dart';
@@ -80,12 +79,11 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
     }
   }
 
-  void _showQuestionsSheet(BuildContext context, exam, isDark, primaryColor,
-      textSecondary, surfaceColor, borderColor) {
+  void _showQuestionsSheet(BuildContext context, ExamModel exam) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: surfaceColor,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -101,7 +99,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: borderColor,
+                color: context.colors.border,
                 borderRadius: AppRadius.fullRadius,
               ),
             ),
@@ -113,11 +111,11 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Questions',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
+                      style: context.ts.bodyLarge
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                   Text('${exam.questions.length} total',
-                      style: AppTextStyles.labelSmall(isDark: isDark)
-                          .copyWith(color: textSecondary)),
+                      style: context.ts.labelSmall
+                          .copyWith(color: context.colors.textSecondary)),
                 ],
               ),
             ),
@@ -133,9 +131,9 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                   return Container(
                     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+                      color: context.colors.background,
                       borderRadius: AppRadius.smRadius,
-                      border: Border.all(color: borderColor),
+                      border: Border.all(color: context.colors.border),
                     ),
                     child: Theme(
                       data: Theme.of(context)
@@ -148,7 +146,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                           width: 24,
                           height: 24,
                           decoration: BoxDecoration(
-                            color: primaryColor.withValues(alpha: 0.1),
+                            color: context.colors.primary.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -156,14 +154,14 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                                 style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                    color: primaryColor)),
+                                    color: context.colors.primary)),
                           ),
                         ),
                         title: Row(
                           children: [
                             Expanded(
                               child: Text(q.text,
-                                  style: AppTextStyles.bodySmall(isDark: isDark),
+                                  style: context.ts.bodySmall,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis),
                             ),
@@ -172,7 +170,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                                 style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: primaryColor)),
+                                    color: context.colors.primary)),
                           ],
                         ),
                         children: q.options.map<Widget>((opt) {
@@ -189,17 +187,16 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                                       : Icons.radio_button_unchecked,
                                   size: 14,
                                   color: isCorrect
-                                      ? AppColors.successLight
-                                      : textSecondary,
+                                      ? context.colors.success
+                                      : context.colors.textSecondary,
                                 ),
                                 const SizedBox(width: AppSpacing.xs),
                                 Expanded(
                                   child: Text(opt.text,
-                                      style: AppTextStyles.bodySmall(
-                                              isDark: isDark)
+                                      style: context.ts.bodySmall
                                           .copyWith(
                                               color: isCorrect
-                                                  ? AppColors.successLight
+                                                  ? context.colors.success
                                                   : null)),
                                 ),
                               ],
@@ -220,7 +217,6 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final allAttempts = ref.watch(studentAttemptsListProvider);
 
@@ -229,7 +225,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(),
         body: Center(child: Text('Exam not found',
-            style: AppTextStyles.bodyLarge(isDark: isDark))),
+            style: context.ts.bodyLarge)),
       );
     }
 
@@ -240,22 +236,17 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
         : examAttempts.fold<double>(0, (s, a) => s + a.percentage) /
             examAttempts.length;
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left,
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+              color: context.colors.textPrimary,
               size: 28),
           onPressed: () => context.canPop()
               ? context.pop()
@@ -265,7 +256,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(exam.title,
-                  style: AppTextStyles.h4(isDark: isDark),
+                  style: context.ts.h4,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis),
             ),
@@ -278,7 +269,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: Icon(Icons.copy_outlined,
-                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                color: context.colors.textPrimary,
                 size: 22),
             tooltip: 'Duplicate exam',
             onPressed: () => _duplicateExam(context, ref, exam),
@@ -306,10 +297,10 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                           ElevatedButton.icon(
                             onPressed: () => _updateStatus(context, ref, examId, ExamStatus.published),
                             icon: const Icon(Icons.public_outlined, size: 14),
-                            label: Text('Publish', style: AppTextStyles.button()),
+                            label: Text('Publish', style: context.ts.button),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.successLight,
-                              foregroundColor: AppColors.textInverseLight,
+                              backgroundColor: context.colors.success,
+                              foregroundColor: context.colors.onPrimary,
                               padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                               shape: RoundedRectangleBorder(
@@ -320,14 +311,14 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                           OutlinedButton.icon(
                             onPressed: () => context.go(AppRoutes.editExamPath(examId)),
                             icon: Icon(Icons.edit_outlined,
-                                size: 14, color: primaryColor),
+                                size: 14, color: context.colors.primary),
                             label: Text('Edit',
-                                style: AppTextStyles.button()
-                                    .copyWith(color: primaryColor)),
+                                style: context.ts.button
+                                    .copyWith(color: context.colors.primary)),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: surfaceColor,
+                              backgroundColor: context.colors.surface,
                               side: BorderSide(
-                                  color: primaryColor.withValues(alpha: 0.4)),
+                                  color: context.colors.primary.withValues(alpha: 0.4)),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                               shape: RoundedRectangleBorder(
@@ -338,14 +329,14 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                           OutlinedButton.icon(
                             onPressed: () => _updateStatus(context, ref, examId, ExamStatus.draft),
                             icon: Icon(Icons.unpublished_outlined,
-                                size: 14, color: AppColors.warningLight),
+                                size: 14, color: context.colors.warning),
                             label: Text('Unpublish',
-                                style: AppTextStyles.button()
-                                    .copyWith(color: AppColors.warningLight)),
+                                style: context.ts.button
+                                    .copyWith(color: context.colors.warning)),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: surfaceColor,
+                              backgroundColor: context.colors.surface,
                               side: BorderSide(
-                                  color: AppColors.warningLight.withValues(alpha: 0.5)),
+                                  color: context.colors.warning.withValues(alpha: 0.5)),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                               shape: RoundedRectangleBorder(
@@ -356,14 +347,14 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                           OutlinedButton.icon(
                             onPressed: () => _updateStatus(context, ref, examId, ExamStatus.closed),
                             icon: Icon(Icons.lock_outline,
-                                size: 14, color: AppColors.errorLight),
+                                size: 14, color: context.colors.error),
                             label: Text('Close',
-                                style: AppTextStyles.button()
-                                    .copyWith(color: AppColors.errorLight)),
+                                style: context.ts.button
+                                    .copyWith(color: context.colors.error)),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: surfaceColor,
+                              backgroundColor: context.colors.surface,
                               side: BorderSide(
-                                  color: AppColors.errorLight.withValues(alpha: 0.5)),
+                                  color: context.colors.error.withValues(alpha: 0.5)),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                               shape: RoundedRectangleBorder(
@@ -379,30 +370,30 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       decoration: BoxDecoration(
-                        color: AppColors.warningLight.withValues(alpha: 0.08),
+                        color: context.colors.warning.withValues(alpha: 0.08),
                         borderRadius: AppRadius.mdRadius,
                         border: Border.all(
-                            color: AppColors.warningLight.withValues(alpha: 0.4)),
+                            color: context.colors.warning.withValues(alpha: 0.4)),
                       ),
                       child: Row(
                         children: [
                           Icon(Icons.lock_clock_outlined,
-                              color: AppColors.warningLight, size: 20),
+                              color: context.colors.warning, size: 20),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Results are hidden from students',
-                                    style: AppTextStyles.bodySmall(isDark: isDark)
+                                    style: context.ts.bodySmall
                                         .copyWith(
-                                            color: AppColors.warningLight,
+                                            color: context.colors.warning,
                                             fontWeight: FontWeight.w600)),
                                 if (exam.resultReleasedAt != null)
                                   Text(
                                     'Scheduled: ${exam.resultReleasedAt!.day.toString().padLeft(2, '0')}/${exam.resultReleasedAt!.month.toString().padLeft(2, '0')}/${exam.resultReleasedAt!.year}',
-                                    style: AppTextStyles.labelSmall(isDark: isDark)
-                                        .copyWith(color: textSecondary),
+                                    style: context.ts.labelSmall
+                                        .copyWith(color: context.colors.textSecondary),
                                   ),
                               ],
                             ),
@@ -410,7 +401,7 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                           TextButton(
                             onPressed: () => _publishResults(context, ref, examId),
                             style: TextButton.styleFrom(
-                              foregroundColor: AppColors.warningLight,
+                              foregroundColor: context.colors.warning,
                               padding: EdgeInsets.zero,
                             ),
                             child: const Text('Release Now'),
@@ -425,26 +416,26 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: surfaceColor,
+                      color: context.colors.surface,
                       borderRadius: AppRadius.mdRadius,
-                      border: Border.all(color: borderColor),
+                      border: Border.all(color: context.colors.border),
                     ),
                     child: Row(
                       children: [
                         _StatCol(
                             icon: Icons.help_outline,
                             value: '${exam.questionCount}',
-                            label: 'Questions', isDark: isDark),
-                        _VDivider(color: borderColor),
+                            label: 'Questions'),
+                        _VDivider(color: context.colors.border),
                         _StatCol(
                             icon: Icons.timer_outlined,
                             value: '${exam.durationMinutes}',
-                            label: 'Minutes', isDark: isDark),
-                        _VDivider(color: borderColor),
+                            label: 'Minutes'),
+                        _VDivider(color: context.colors.border),
                         _StatCol(
                             icon: Icons.stars_outlined,
                             value: '${exam.totalMarks}',
-                            label: 'Marks', isDark: isDark),
+                            label: 'Marks'),
                       ],
                     ),
                   ),
@@ -452,32 +443,32 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
 
                   // ── Attempt stats ────────────────────────────────────
                   Text('Attempt Summary',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
+                      style: context.ts.bodyLarge
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: AppSpacing.md),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: surfaceColor,
+                      color: context.colors.surface,
                       borderRadius: AppRadius.mdRadius,
-                      border: Border.all(color: borderColor),
+                      border: Border.all(color: context.colors.border),
                     ),
                     child: examAttempts.isEmpty
                         ? Center(
                             child: Text('No attempts yet.',
-                                style: AppTextStyles.bodyMedium(isDark: isDark)),
+                                style: context.ts.bodyMedium),
                           )
                         : Row(
                             children: [
                               _StatCol(value: '${examAttempts.length}',
-                                  label: 'Attempts', isDark: isDark),
-                              _VDivider(color: borderColor),
+                                  label: 'Attempts'),
+                              _VDivider(color: context.colors.border),
                               _StatCol(value: '$passCount', label: 'Passed',
-                                  color: AppColors.successLight, isDark: isDark),
-                              _VDivider(color: borderColor),
+                                  color: context.colors.success),
+                              _VDivider(color: context.colors.border),
                               _StatCol(
                                   value: '${avgScore.toStringAsFixed(0)}%',
-                                  label: 'Avg Score', isDark: isDark),
+                                  label: 'Avg Score'),
                             ],
                           ),
                   ),
@@ -485,40 +476,39 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
 
                   // ── Description ──────────────────────────────────────
                   Text('Description',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
+                      style: context.ts.bodyLarge
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: AppSpacing.sm),
                   Text(exam.description,
-                      style: AppTextStyles.bodyMedium(isDark: isDark)),
+                      style: context.ts.bodyMedium),
                   const SizedBox(height: AppSpacing.xl),
 
                   // ── Questions link ───────────────────────────────────
                   InkWell(
-                    onTap: () => _showQuestionsSheet(context, exam, isDark,
-                        primaryColor, textSecondary, surfaceColor, borderColor),
+                    onTap: () => _showQuestionsSheet(context, exam),
                     borderRadius: AppRadius.mdRadius,
                     child: Container(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       decoration: BoxDecoration(
-                        color: surfaceColor,
+                        color: context.colors.surface,
                         borderRadius: AppRadius.mdRadius,
-                        border: Border.all(color: borderColor),
+                        border: Border.all(color: context.colors.border),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.help_outline, size: 20, color: primaryColor),
+                          Icon(Icons.help_outline, size: 20, color: context.colors.primary),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Text('View Questions',
-                                style: AppTextStyles.bodyMedium(isDark: isDark)
-                                    .copyWith(color: primaryColor,
+                                style: context.ts.bodyMedium
+                                    .copyWith(color: context.colors.primary,
                                         fontWeight: FontWeight.w600)),
                           ),
                           Text('${exam.questions.length} total',
-                              style: AppTextStyles.labelSmall(isDark: isDark)
-                                  .copyWith(color: textSecondary)),
+                              style: context.ts.labelSmall
+                                  .copyWith(color: context.colors.textSecondary)),
                           const SizedBox(width: AppSpacing.xs),
-                          Icon(Icons.chevron_right, size: 18, color: textSecondary),
+                          Icon(Icons.chevron_right, size: 18, color: context.colors.textSecondary),
                         ],
                       ),
                     ),
@@ -534,10 +524,10 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
                             AppRoutes.examResultsListPath(examId)),
                         icon: const Icon(Icons.bar_chart_outlined, size: 18),
                         label: Text('View All Results',
-                            style: AppTextStyles.button()),
+                            style: context.ts.button),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          foregroundColor: AppColors.textInverseLight,
+                          backgroundColor: context.colors.primary,
+                          foregroundColor: context.colors.onPrimary,
                           shape: RoundedRectangleBorder(
                               borderRadius: AppRadius.buttonRadius),
                         ),
@@ -559,19 +549,17 @@ class _StatCol extends StatelessWidget {
   final String value;
   final String label;
   final Color? color;
-  final bool isDark;
 
   const _StatCol({
     required this.value,
     required this.label,
-    required this.isDark,
     this.icon,
     this.color,
   });
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? (isDark ? AppColors.primaryDark : AppColors.primaryLight);
+    final c = color ?? (context.colors.primary);
     return Expanded(
       child: Column(
         children: [
@@ -580,9 +568,9 @@ class _StatCol extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
           ],
           Text(value,
-              style: AppTextStyles.h4(isDark: isDark).copyWith(color: color)),
+              style: context.ts.h4.copyWith(color: color)),
           Text(label,
-              style: AppTextStyles.labelSmall(isDark: isDark),
+              style: context.ts.labelSmall,
               textAlign: TextAlign.center),
         ],
       ),

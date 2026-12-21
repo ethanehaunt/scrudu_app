@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
@@ -53,16 +52,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     }
   }
 
-  Color _strengthColor(int level, bool isDark) {
+  Color _strengthColor(int level) {
     switch (level) {
       case 1:
-        return isDark ? AppColors.errorDark : AppColors.errorLight;
+        return context.colors.error;
       case 2:
-        return isDark ? AppColors.warningDark : AppColors.warningLight;
+        return context.colors.warning;
       case 3:
-        return isDark ? AppColors.successDark : AppColors.successLight;
+        return context.colors.success;
       default:
-        return isDark ? AppColors.borderDark : AppColors.borderLight;
+        return context.colors.border;
     }
   }
 
@@ -113,34 +112,24 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final bgColor =
-        isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
-
     final newPassword = _newPasswordCtrl.text;
     final strengthLevel = _strengthLevel(newPassword);
-    final strengthColor = _strengthColor(strengthLevel, isDark);
+    final strengthColor = _strengthColor(strengthLevel);
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left,
               size: 28,
-              color: isDark
-                  ? AppColors.textPrimaryDark
-                  : AppColors.textPrimaryLight),
+              color: context.colors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text('Change Password',
-            style: AppTextStyles.h4(isDark: isDark)),
+            style: context.ts.h4),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -152,8 +141,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               children: [
                 Text(
                   'Your new password must be at least 8 characters.',
-                  style: AppTextStyles.bodyMedium(isDark: isDark)
-                      .copyWith(color: textSecondary),
+                  style: context.ts.bodyMedium
+                      .copyWith(color: context.colors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
@@ -161,17 +150,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 TextFormField(
                   controller: _currentPasswordCtrl,
                   obscureText: _obscureCurrent,
-                  style: AppTextStyles.bodyLarge(isDark: isDark),
+                  style: context.ts.bodyLarge,
                   decoration: InputDecoration(
                     labelText: 'Current Password',
                     prefixIcon: Icon(Icons.lock_outline_rounded,
-                        color: textSecondary),
+                        color: context.colors.textSecondary),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureCurrent
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       onPressed: () =>
                           setState(() => _obscureCurrent = !_obscureCurrent),
@@ -190,18 +179,18 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 TextFormField(
                   controller: _newPasswordCtrl,
                   obscureText: _obscureNew,
-                  style: AppTextStyles.bodyLarge(isDark: isDark),
+                  style: context.ts.bodyLarge,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: 'New Password',
                     prefixIcon: Icon(Icons.lock_outline_rounded,
-                        color: textSecondary),
+                        color: context.colors.textSecondary),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureNew
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       onPressed: () =>
                           setState(() => _obscureNew = !_obscureNew),
@@ -223,7 +212,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                           (strengthLevel == 3 && i < 4);
                       final barColor = filled
                           ? strengthColor
-                          : (isDark ? AppColors.borderDark : AppColors.borderLight);
+                          : (context.colors.border);
                       return Expanded(
                         child: Container(
                           height: 3,
@@ -239,7 +228,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     _strengthLabel(strengthLevel),
-                    style: AppTextStyles.labelSmall(isDark: isDark)
+                    style: context.ts.labelSmall
                         .copyWith(color: strengthColor),
                   ),
                 ],
@@ -250,17 +239,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 TextFormField(
                   controller: _confirmPasswordCtrl,
                   obscureText: _obscureConfirm,
-                  style: AppTextStyles.bodyLarge(isDark: isDark),
+                  style: context.ts.bodyLarge,
                   decoration: InputDecoration(
                     labelText: 'Confirm Password',
                     prefixIcon: Icon(Icons.lock_outline_rounded,
-                        color: textSecondary),
+                        color: context.colors.textSecondary),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureConfirm
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       onPressed: () =>
                           setState(() => _obscureConfirm = !_obscureConfirm),
@@ -284,7 +273,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
+                      backgroundColor: context.colors.primary,
                     ),
                     child: _isLoading
                         ? const SizedBox(
@@ -293,7 +282,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white),
                           )
-                        : Text('Update Password', style: AppTextStyles.button()),
+                        : Text('Update Password', style: context.ts.button),
                   ),
                 ),
               ],

@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/models/profile_model.dart';
@@ -24,7 +23,6 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final allAttempts = ref.watch(studentAttemptsListProvider);
 
@@ -34,7 +32,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
       return Scaffold(
         appBar: AppBar(),
         body: Center(
-          child: Text('Review not available', style: AppTextStyles.bodyLarge(isDark: isDark)),
+          child: Text('Review not available', style: context.ts.bodyLarge),
         ),
       );
     }
@@ -42,12 +40,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
     final exam = exams.where((e) => e.id == attempt.examId).firstOrNull;
     final questions = exam?.questions ?? [];
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final correctCount = attempt.answers.where((a) => a.isCorrect).length;
+final correctCount = attempt.answers.where((a) => a.isCorrect).length;
     final wrongCount = attempt.answers.where((a) => !a.isCorrect && a.selectedOptionId != null).length;
 
     // Filter questions based on toggle
@@ -59,7 +52,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
         : questions;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -93,7 +86,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                       Expanded(
                         child: Text(
                           exam?.title ?? 'Answer Review',
-                          style: AppTextStyles.h4(isDark: isDark),
+                          style: context.ts.h4,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -107,9 +100,9 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.md),
                       decoration: BoxDecoration(
-                        color: surfaceColor,
+                        color: context.colors.surface,
                         borderRadius: AppRadius.mdRadius,
-                        border: Border.all(color: borderColor),
+                        border: Border.all(color: context.colors.border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,50 +113,47 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                                 label: 'Score',
                                 value: '${attempt.score}/${attempt.totalMarks}',
                                 icon: Icons.emoji_events_outlined,
-                                iconColor: primaryColor,
-                                isDark: isDark,
+                                iconColor: context.colors.primary,
                               ),
-                              _Divider(color: borderColor),
+                              _Divider(color: context.colors.border),
                               _InfoStat(
                                 label: 'Pass Mark',
                                 value: '${(exam.totalMarks * 0.7).round()}',
                                 icon: Icons.flag_outlined,
-                                iconColor: AppColors.warningLight,
-                                isDark: isDark,
+                                iconColor: context.colors.warning,
                               ),
-                              _Divider(color: borderColor),
+                              _Divider(color: context.colors.border),
                               _InfoStat(
                                 label: 'Time',
                                 value: attempt.submittedAt != null
                                     ? '${attempt.submittedAt!.difference(attempt.startedAt).inMinutes}m'
                                     : '${exam.durationMinutes}m',
                                 icon: Icons.timer_outlined,
-                                iconColor: AppColors.infoLight,
-                                isDark: isDark,
+                                iconColor: context.colors.info,
                               ),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Divider(color: borderColor, height: 1),
+                          Divider(color: context.colors.border, height: 1),
                           const SizedBox(height: AppSpacing.md),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               // Correct / Wrong on left
-                              Icon(Icons.check_circle_outline, size: 14, color: AppColors.successLight),
+                              Icon(Icons.check_circle_outline, size: 14, color: context.colors.success),
                               const SizedBox(width: 4),
                               Text(
                                 '$correctCount Correct',
-                                style: AppTextStyles.labelSmall(isDark: isDark)
-                                    .copyWith(color: AppColors.successLight, fontWeight: FontWeight.w600),
+                                style: context.ts.labelSmall
+                                    .copyWith(color: context.colors.success, fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(width: AppSpacing.sm),
-                              Icon(Icons.cancel_outlined, size: 14, color: AppColors.errorLight),
+                              Icon(Icons.cancel_outlined, size: 14, color: context.colors.error),
                               const SizedBox(width: 4),
                               Text(
                                 '$wrongCount Wrong',
-                                style: AppTextStyles.labelSmall(isDark: isDark)
-                                    .copyWith(color: AppColors.errorLight, fontWeight: FontWeight.w600),
+                                style: context.ts.labelSmall
+                                    .copyWith(color: context.colors.error, fontWeight: FontWeight.w600),
                               ),
                               const Spacer(),
                               // Created info right
@@ -171,18 +161,18 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.calendar_today_outlined, size: 13, color: textSecondary),
+                                  Icon(Icons.calendar_today_outlined, size: 13, color: context.colors.textSecondary),
                                   const SizedBox(width: 4),
                                   Text(
                                     DateFormat('dd MMM yyyy').format(exam.createdAt),
-                                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(color: textSecondary),
+                                    style: context.ts.labelSmall.copyWith(color: context.colors.textSecondary),
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
-                                  Icon(Icons.person_outline, size: 13, color: textSecondary),
+                                  Icon(Icons.person_outline, size: 13, color: context.colors.textSecondary),
                                   const SizedBox(width: 4),
                                   Text(
                                     exam.teacherName ?? 'Teacher',
-                                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(color: textSecondary),
+                                    style: context.ts.labelSmall.copyWith(color: context.colors.textSecondary),
                                   ),
                                 ],
                               ),
@@ -199,8 +189,7 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                       child: _ReviewFilterChip(
                         label: 'Wrong only',
                         selected: _showOnlyWrong,
-                        isDark: isDark,
-                        surfaceBg: surfaceColor,
+                        surfaceBg: context.colors.surface,
                         onTap: () => setState(() => _showOnlyWrong = !_showOnlyWrong),
                       ),
                     ),
@@ -218,13 +207,13 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.check_circle_outline,
-                              size: 56, color: AppColors.successLight),
+                              size: 56, color: context.colors.success),
                           const SizedBox(height: AppSpacing.lg),
                           Text('All correct!',
-                              style: AppTextStyles.h4(isDark: isDark)),
+                              style: context.ts.h4),
                           const SizedBox(height: AppSpacing.sm),
                           Text('You answered every question correctly.',
-                              style: AppTextStyles.bodyMedium(isDark: isDark)),
+                              style: context.ts.bodyMedium),
                         ],
                       ),
                     )
@@ -247,10 +236,6 @@ class _ExamReviewScreenState extends ConsumerState<ExamReviewScreen> {
                             question: question,
                             answer: answer,
                             questionNumber: questions.indexOf(question) + 1,
-                            isDark: isDark,
-                            surfaceColor: surfaceColor,
-                            borderColor: borderColor,
-                            primaryColor: primaryColor,
                           ),
                         );
                       },
@@ -270,19 +255,11 @@ class _QuestionReviewCard extends StatelessWidget {
   final QuestionModel question;
   final AttemptAnswerModel? answer;
   final int questionNumber;
-  final bool isDark;
-  final Color surfaceColor;
-  final Color borderColor;
-  final Color primaryColor;
 
   const _QuestionReviewCard({
     required this.question,
     required this.answer,
     required this.questionNumber,
-    required this.isDark,
-    required this.surfaceColor,
-    required this.borderColor,
-    required this.primaryColor,
   });
 
   @override
@@ -290,21 +267,21 @@ class _QuestionReviewCard extends StatelessWidget {
     final isCorrect = answer?.isCorrect ?? false;
     final wasSkipped = answer == null || answer!.selectedOptionId == null;
     final statusColor = wasSkipped
-        ? (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight)
+        ? context.colors.textSecondary
         : isCorrect
-            ? AppColors.successLight
-            : AppColors.errorLight;
+            ? context.colors.success
+            : context.colors.error;
 
     return Container(
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: context.colors.surface,
         borderRadius: AppRadius.lgRadius,
         border: Border.all(
           color: wasSkipped
-              ? borderColor
+              ? context.colors.border
               : isCorrect
-                  ? AppColors.successLight.withValues(alpha: 0.35)
-                  : AppColors.errorLight.withValues(alpha: 0.35),
+                  ? context.colors.success.withValues(alpha: 0.35)
+                  : context.colors.error.withValues(alpha: 0.35),
           width: wasSkipped ? 1 : 1.5,
         ),
       ),
@@ -322,13 +299,13 @@ class _QuestionReviewCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.sm, vertical: 2),
                   decoration: BoxDecoration(
-                    color: primaryColor,
+                    color: context.colors.primary,
                     borderRadius: AppRadius.smRadius,
                   ),
                   child: Text(
                     'Q$questionNumber',
-                    style: AppTextStyles.labelSmall(isDark: false)
-                        .copyWith(color: AppColors.textInverseLight, fontWeight: FontWeight.w700),
+                    style: context.ts.labelSmall
+                        .copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const Spacer(),
@@ -337,7 +314,7 @@ class _QuestionReviewCard extends StatelessWidget {
                     isCorrect
                         ? '+${answer!.marksObtained}'
                         : wasSkipped ? '—' : '0',
-                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
+                    style: context.ts.labelSmall.copyWith(
                       color: statusColor,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
@@ -346,7 +323,7 @@ class _QuestionReviewCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     'pts',
-                    style: AppTextStyles.labelSmall(isDark: isDark)
+                    style: context.ts.labelSmall
                         .copyWith(color: statusColor),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -363,7 +340,7 @@ class _QuestionReviewCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   wasSkipped ? 'Skipped' : isCorrect ? 'Correct' : 'Wrong',
-                  style: AppTextStyles.labelSmall(isDark: isDark)
+                  style: context.ts.labelSmall
                       .copyWith(color: statusColor, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -376,7 +353,7 @@ class _QuestionReviewCard extends StatelessWidget {
                 AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
             child: Text(
               question.text,
-              style: AppTextStyles.bodyMedium(isDark: isDark)
+              style: context.ts.bodyMedium
                   .copyWith(fontWeight: FontWeight.w500, height: 1.5),
             ),
           ),
@@ -393,7 +370,6 @@ class _QuestionReviewCard extends StatelessWidget {
                   label: String.fromCharCode(65 + idx),
                   option: option,
                   isSelected: answer?.selectedOptionId == option.id,
-                  isDark: isDark,
                 );
               }).toList(),
             ),
@@ -410,13 +386,11 @@ class _ReviewOption extends StatelessWidget {
   final String label;
   final QuestionOptionModel option;
   final bool isSelected;
-  final bool isDark;
 
   const _ReviewOption({
     required this.label,
     required this.option,
     required this.isSelected,
-    required this.isDark,
   });
 
   @override
@@ -424,32 +398,31 @@ class _ReviewOption extends StatelessWidget {
     final isCorrect = option.isCorrect;
     final isWrongSelection = isSelected && !isCorrect;
 
-    Color borderColor;
-    Color bgColor;
+    final Color borderColor;
+    final Color bgColor;
     Color labelBg;
     Color labelText;
     Widget? trailingIcon;
 
     if (isCorrect) {
-      borderColor = AppColors.successLight.withValues(alpha: 0.5);
-      bgColor = AppColors.successLight.withValues(alpha: 0.07);
-      labelBg = AppColors.successLight;
+      borderColor = context.colors.success.withValues(alpha: 0.5);
+      bgColor = context.colors.success.withValues(alpha: 0.07);
+      labelBg = context.colors.success;
       labelText = Colors.white;
-      trailingIcon = const Icon(Icons.check_circle_rounded,
-          color: AppColors.successLight, size: 18);
+      trailingIcon = Icon(Icons.check_circle_rounded,
+          color: context.colors.success, size: 18);
     } else if (isWrongSelection) {
-      borderColor = AppColors.errorLight.withValues(alpha: 0.5);
-      bgColor = AppColors.errorLight.withValues(alpha: 0.07);
-      labelBg = AppColors.errorLight;
+      borderColor = context.colors.error.withValues(alpha: 0.5);
+      bgColor = context.colors.error.withValues(alpha: 0.07);
+      labelBg = context.colors.error;
       labelText = Colors.white;
-      trailingIcon = const Icon(Icons.cancel_rounded,
-          color: AppColors.errorLight, size: 18);
+      trailingIcon = Icon(Icons.cancel_rounded,
+          color: context.colors.error, size: 18);
     } else {
-      final border = isDark ? AppColors.borderDark : AppColors.borderLight;
-      borderColor = border;
+      borderColor = context.colors.border;
       bgColor = Colors.transparent;
-      labelBg = border.withValues(alpha: 0.5);
-      labelText = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+      labelBg = context.colors.border.withValues(alpha: 0.5);
+      labelText = context.colors.textSecondary;
       trailingIcon = null;
     }
 
@@ -471,7 +444,7 @@ class _ReviewOption extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: AppTextStyles.labelSmall(isDark: false).copyWith(
+                style: context.ts.labelSmall.copyWith(
                   color: labelText,
                   fontWeight: FontWeight.w700,
                 ),
@@ -482,7 +455,7 @@ class _ReviewOption extends StatelessWidget {
           Expanded(
             child: Text(
               option.text,
-              style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
+              style: context.ts.bodySmall.copyWith(
                 fontWeight: (isCorrect || isWrongSelection)
                     ? FontWeight.w500
                     : FontWeight.normal,
@@ -504,27 +477,20 @@ class _ReviewOption extends StatelessWidget {
 class _ReviewFilterChip extends StatelessWidget {
   final String label;
   final bool selected;
-  final bool isDark;
   final Color surfaceBg;
   final VoidCallback onTap;
 
   const _ReviewFilterChip({
     required this.label,
     required this.selected,
-    required this.isDark,
     required this.surfaceBg,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-
-    final borderCol = selected ? primary : border;
-    final labelColor = selected ? primary : textSecondary;
+    final borderCol = selected ? context.colors.primary : context.colors.border;
+    final labelColor = selected ? context.colors.primary : context.colors.textSecondary;
 
     return GestureDetector(
       onTap: onTap,
@@ -540,12 +506,12 @@ class _ReviewFilterChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              Icon(Icons.check, size: 12, color: primary),
+              Icon(Icons.check, size: 12, color: context.colors.primary),
               const SizedBox(width: 4),
             ],
             Text(
               label,
-              style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
+              style: context.ts.labelSmall.copyWith(
                 color: labelColor,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               ),
@@ -562,36 +528,32 @@ class _ReviewFilterChip extends StatelessWidget {
 class _InfoStat extends StatelessWidget {
   final String label;
   final String value;
-  final bool isDark;
   final IconData? icon;
   final Color? iconColor;
 
   const _InfoStat({
     required this.label,
     required this.value,
-    required this.isDark,
     this.icon,
     this.iconColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    return Expanded(
+return Expanded(
       child: Column(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 20, color: iconColor ?? textSecondary),
+            Icon(icon, size: 20, color: iconColor ?? context.colors.textSecondary),
             const SizedBox(height: 4),
           ],
           Text(value,
-              style: AppTextStyles.h4(isDark: isDark),
+              style: context.ts.h4,
               textAlign: TextAlign.center),
           const SizedBox(height: 2),
           Text(label,
-              style: AppTextStyles.labelSmall(isDark: isDark)
-                  .copyWith(color: textSecondary),
+              style: context.ts.labelSmall
+                  .copyWith(color: context.colors.textSecondary),
               textAlign: TextAlign.center),
         ],
       ),

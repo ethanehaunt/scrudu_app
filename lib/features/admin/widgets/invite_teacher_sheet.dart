@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/supabase_service.dart';
 
@@ -62,16 +61,10 @@ class _InviteTeacherSheetState extends ConsumerState<InviteTeacherSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Container(
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: context.colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -89,37 +82,37 @@ class _InviteTeacherSheetState extends ConsumerState<InviteTeacherSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Invite Teacher', style: AppTextStyles.h4(isDark: isDark)),
+          Text('Invite Teacher', style: context.ts.h4),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'They will receive a temporary password to log in.',
-            style: AppTextStyles.bodySmall(isDark: isDark)
-                .copyWith(color: textSecondary),
+            style: context.ts.bodySmall
+                .copyWith(color: context.colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.xl),
           TextField(
             controller: _nameCtrl,
-            style: AppTextStyles.bodyLarge(isDark: isDark),
+            style: context.ts.bodyLarge,
             decoration: InputDecoration(
               labelText: 'Full Name',
-              prefixIcon: Icon(Icons.person_outline, color: textSecondary),
+              prefixIcon: Icon(Icons.person_outline, color: context.colors.textSecondary),
             ),
             textCapitalization: TextCapitalization.words,
           ),
           const SizedBox(height: AppSpacing.lg),
           TextField(
             controller: _emailCtrl,
-            style: AppTextStyles.bodyLarge(isDark: isDark),
+            style: context.ts.bodyLarge,
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
               labelText: 'Email Address',
-              prefixIcon: Icon(Icons.email_outlined, color: textSecondary),
+              prefixIcon: Icon(Icons.email_outlined, color: context.colors.textSecondary),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -128,7 +121,7 @@ class _InviteTeacherSheetState extends ConsumerState<InviteTeacherSheet> {
             child: ElevatedButton(
               onPressed: _isLoading ? null : _sendInvite,
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
+                backgroundColor: context.colors.primary,
               ),
               child: _isLoading
                   ? const SizedBox(
@@ -137,7 +130,7 @@ class _InviteTeacherSheetState extends ConsumerState<InviteTeacherSheet> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : Text('Send Invite', style: AppTextStyles.button()),
+                  : Text('Send Invite', style: context.ts.button),
             ),
           ),
         ],

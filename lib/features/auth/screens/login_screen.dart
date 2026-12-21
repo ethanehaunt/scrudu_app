@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../app/router/app_router.dart';
 import '../providers/auth_providers.dart';
 
@@ -46,7 +45,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final authState = ref.watch(authProvider);
 
     // Show error as snackbar
@@ -54,7 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(next.error!),
-          backgroundColor: isDark ? AppColors.errorDark : AppColors.errorLight,
+          backgroundColor: context.colors.error,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
         ));
@@ -62,19 +60,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (next.successMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(next.successMessage!),
-          backgroundColor: isDark ? AppColors.successDark : AppColors.successLight,
+          backgroundColor: context.colors.success,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 5),
         ));
       }
     });
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -90,18 +85,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Icon(
                     Icons.school_rounded,
                     size: AppSpacing.iconXLarge,
-                    color: primaryColor,
+                    color: context.colors.primary,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     'Welcome back',
-                    style: AppTextStyles.h2(isDark: isDark),
+                    style: context.ts.h2,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Sign in to continue',
-                    style: AppTextStyles.bodyMedium(isDark: isDark),
+                    style: context.ts.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xxxl),
@@ -115,13 +110,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         TextFormField(
                           controller: _emailCtrl,
                           keyboardType: TextInputType.emailAddress,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           decoration: InputDecoration(
                             labelText: 'Email',
                             hintText: 'you@example.com',
                             prefixIcon: Icon(
                               Icons.email_outlined,
-                              color: textSecondary,
+                              color: context.colors.textSecondary,
                             ),
                           ),
                           validator: (v) {
@@ -136,13 +131,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         TextFormField(
                           controller: _passwordCtrl,
                           obscureText: _obscurePassword,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           decoration: InputDecoration(
                             labelText: 'Password',
                             hintText: '••••••••',
                             prefixIcon: Icon(
                               Icons.lock_outline_rounded,
-                              color: AppColors.getTextSecondary(isDark),
+                              color: context.colors.textSecondary,
                             ),
                             suffixIcon: IconButton(
                               tooltip: _obscurePassword ? 'Show password' : 'Hide password',
@@ -150,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 _obscurePassword
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined,
-                                color: AppColors.getTextSecondary(isDark),
+                                color: context.colors.textSecondary,
                               ),
                               onPressed: () => setState(
                                   () => _obscurePassword = !_obscurePassword),
@@ -171,8 +166,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             onPressed: () {},
                             child: Text(
                               'Forgot password?',
-                              style: AppTextStyles.labelMedium(isDark: isDark)
-                                  .copyWith(color: primaryColor),
+                              style: context.ts.labelMedium
+                                  .copyWith(color: context.colors.primary),
                             ),
                           ),
                         ),
@@ -193,7 +188,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         color: Colors.white),
                                   )
                                 : Text('Sign In',
-                                    style: AppTextStyles.button()),
+                                    style: context.ts.button),
                           ),
                         ),
                       ],
@@ -207,14 +202,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text("Don't have an account? ",
-                          style: AppTextStyles.bodyMedium(isDark: isDark)),
+                          style: context.ts.bodyMedium),
                       GestureDetector(
                         onTap: () => context.go(AppRoutes.signup),
                         child: Text(
                           'Sign up',
-                          style: AppTextStyles.bodyMedium(isDark: isDark)
+                          style: context.ts.bodyMedium
                               .copyWith(
-                            color: primaryColor,
+                            color: context.colors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

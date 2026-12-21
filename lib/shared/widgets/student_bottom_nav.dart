@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
-
 class StudentBottomNav extends StatelessWidget {
   final String currentRoute;
 
@@ -13,32 +11,26 @@ class StudentBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final primaryColor = AppColors.primaryLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final bgColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-
     return Container(
       decoration: BoxDecoration(
-        color: bgColor,
+        color: context.colors.surface,
         border: Border(
           top: BorderSide(
-            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            color: context.colors.border,
           ),
         ),
       ),
       child: BottomNavigationBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.surface,
         currentIndex: _getIndex(currentRoute),
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: primaryColor,
-        unselectedItemColor: textSecondary,
-        selectedLabelStyle: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-          color: primaryColor,
+        selectedItemColor: context.colors.primary,
+        unselectedItemColor: context.colors.textSecondary,
+        selectedLabelStyle: context.ts.labelSmall.copyWith(
+          color: context.colors.primary,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: AppTextStyles.labelSmall(isDark: isDark),
+        unselectedLabelStyle: context.ts.labelSmall,
         items: [
           BottomNavigationBarItem(
             icon: const Icon(Icons.home_outlined),

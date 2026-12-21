@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/widgets/exam_step_indicator.dart';
 import '../../../shared/widgets/question_card.dart';
@@ -120,48 +119,44 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left, size: 28,
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+              color: context.colors.textPrimary),
           onPressed: () => context.canPop()
               ? context.pop()
               : context.go(AppRoutes.createExamStep1),
         ),
         title: Row(
           children: [
-            Text('Create Exam', style: AppTextStyles.h4(isDark: isDark)),
+            Text('Create Exam', style: context.ts.h4),
             const SizedBox(width: AppSpacing.md),
             const Spacer(),
             ExamStepIndicator(
-                current: 2, total: 3, isDark: isDark, primaryColor: primaryColor),
+                current: 2, total: 3),
           ],
         ),
       ),
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.md,
             AppSpacing.screenPadding, AppSpacing.xl),
-        color: bgColor,
+        color: context.colors.background,
         child: Row(
           children: [
             Expanded(
               child: OutlinedButton(
                 onPressed: () => context.go(AppRoutes.createExamStep1),
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: bgColor,
-                  foregroundColor: primaryColor,
+                  backgroundColor: context.colors.background,
+                  foregroundColor: context.colors.primary,
                   side: BorderSide(
-                      color: isDark ? AppColors.borderDark : AppColors.borderLight),
+                      color: context.colors.border),
                   minimumSize: const Size(double.infinity, AppSpacing.buttonHeightLarge),
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                 ),
@@ -210,8 +205,8 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                   context.go(AppRoutes.createExamStep3);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: AppColors.textInverseLight,
+                  backgroundColor: context.colors.primary,
+                  foregroundColor: context.colors.textInverse,
                   minimumSize: const Size(double.infinity, AppSpacing.buttonHeightLarge),
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                 ),
@@ -232,7 +227,7 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
         children: [
           // ── Pinned header ─────────────────────────────────────────────
           Container(
-            color: bgColor,
+            color: context.colors.background,
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding,
                 AppSpacing.md, AppSpacing.screenPadding, AppSpacing.sm),
             child: Column(
@@ -241,22 +236,22 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                 Row(
                   children: [
                     Text('Questions (${_questions.length})',
-                        style: AppTextStyles.bodyLarge(isDark: isDark)
+                        style: context.ts.bodyLarge
                             .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                     const Spacer(),
                     TextButton.icon(
                       onPressed: () => _showCsvImport(context),
                       icon: Icon(Icons.upload_outlined,
-                          size: 16, color: primaryColor),
+                          size: 16, color: context.colors.primary),
                       label: Text('Import CSV',
-                          style: TextStyle(color: primaryColor, fontSize: 13)),
+                          style: TextStyle(color: context.colors.primary, fontSize: 13)),
                     ),
                     TextButton.icon(
                       onPressed: () =>
                           setState(() => _questions.add(QuestionDraft())),
-                      icon: Icon(Icons.add, size: 16, color: primaryColor),
+                      icon: Icon(Icons.add, size: 16, color: context.colors.primary),
                       label: Text('Add',
-                          style: TextStyle(color: primaryColor, fontSize: 13)),
+                          style: TextStyle(color: context.colors.primary, fontSize: 13)),
                     ),
                   ],
                 ),
@@ -265,15 +260,15 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                 Row(
                   children: [
                     Text('Shuffle Questions',
-                        style: AppTextStyles.bodySmall(isDark: isDark)),
+                        style: context.ts.bodySmall),
                     const Spacer(),
                     Switch(
                       value: ref.watch(createExamDraftProvider).shuffleQuestions,
                       onChanged: (val) => ref
                           .read(createExamDraftProvider.notifier)
                           .update((d) => d.copyWith(shuffleQuestions: val)),
-                      activeThumbColor: primaryColor,
-                      activeTrackColor: primaryColor.withValues(alpha: 0.4),
+                      activeThumbColor: context.colors.primary,
+                      activeTrackColor: context.colors.primary.withValues(alpha: 0.4),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                   ],
@@ -282,16 +277,14 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                 Row(
                   children: [
                     Text('Max Attempts',
-                        style: AppTextStyles.bodySmall(isDark: isDark)),
+                        style: context.ts.bodySmall),
                     const Spacer(),
                     DropdownButton<int>(
                       value: ref.watch(createExamDraftProvider).maxAttempts,
                       underline: const SizedBox.shrink(),
-                      style: AppTextStyles.bodySmall(isDark: isDark)
-                          .copyWith(color: primaryColor),
-                      dropdownColor: isDark
-                          ? AppColors.surfaceDark
-                          : AppColors.surfaceLight,
+                      style: context.ts.bodySmall
+                          .copyWith(color: context.colors.primary),
+                      dropdownColor: context.colors.surface,
                       items: const [
                         DropdownMenuItem(value: 0, child: Text('Unlimited')),
                         DropdownMenuItem(value: 1, child: Text('1')),
@@ -311,23 +304,23 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                 Row(
                   children: [
                     Text('Negative Marks / Wrong',
-                        style: AppTextStyles.bodySmall(isDark: isDark)),
+                        style: context.ts.bodySmall),
                     const Spacer(),
                     SizedBox(
                       width: 70,
                       child: TextField(
                         controller: _negMarksCtrl,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        style: AppTextStyles.bodySmall(isDark: isDark)
-                            .copyWith(color: primaryColor),
+                        style: context.ts.bodySmall
+                            .copyWith(color: context.colors.primary),
                         decoration: InputDecoration(
                           hintText: '0',
-                          hintStyle: AppTextStyles.bodySmall(isDark: isDark),
+                          hintStyle: context.ts.bodySmall,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           isDense: true,
                           border: OutlineInputBorder(
                             borderRadius: AppRadius.smRadius,
-                            borderSide: BorderSide(color: isDark ? AppColors.borderDark : AppColors.borderLight),
+                            borderSide: BorderSide(color: context.colors.border),
                           ),
                         ),
                         textAlign: TextAlign.center,
@@ -339,8 +332,6 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                 _ScheduleRow(
                   label: 'Start Window',
                   value: ref.watch(createExamDraftProvider).scheduledStart,
-                  isDark: isDark,
-                  primaryColor: primaryColor,
                   onTap: () => _pickDateTime(context, true),
                   onClear: () => ref.read(createExamDraftProvider.notifier)
                       .update((d) => d.copyWith(clearScheduledStart: true)),
@@ -349,8 +340,6 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
                 _ScheduleRow(
                   label: 'End Window',
                   value: ref.watch(createExamDraftProvider).scheduledEnd,
-                  isDark: isDark,
-                  primaryColor: primaryColor,
                   onTap: () => _pickDateTime(context, false),
                   onClear: () => ref.read(createExamDraftProvider.notifier)
                       .update((d) => d.copyWith(clearScheduledEnd: true)),
@@ -370,8 +359,6 @@ class _CreateExamStep2ScreenState extends ConsumerState<CreateExamStep2Screen> {
             return QuestionCard(
               index: i,
               draft: q,
-              isDark: isDark,
-              primaryColor: primaryColor,
               onRemove: _questions.length > 1
                   ? () => setState(() => _questions.removeAt(i))
                   : null,
@@ -428,22 +415,8 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final surfaceVariantColor = isDark
-        ? AppColors.surfaceVariantDark
-        : AppColors.surfaceVariantLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final textTertiary =
-        isDark ? AppColors.textTertiaryDark : AppColors.textTertiaryLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
-
     return Container(
-      color: surfaceColor,
+      color: context.colors.surface,
       padding: EdgeInsets.fromLTRB(
           AppSpacing.screenPadding,
           AppSpacing.md,
@@ -459,17 +432,17 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: borderColor,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Import from CSV', style: AppTextStyles.h4(isDark: isDark)),
+          Text('Import from CSV', style: context.ts.h4),
           const SizedBox(height: AppSpacing.xs),
           Text('Each row is one question with 4 options.',
-              style: AppTextStyles.bodySmall(isDark: isDark)
-                  .copyWith(color: textSecondary)),
+              style: context.ts.bodySmall
+                  .copyWith(color: context.colors.textSecondary)),
           const SizedBox(height: AppSpacing.lg),
 
           // Upload area
@@ -480,9 +453,9 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: surfaceVariantColor,
+                color: context.colors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: borderColor),
+                border: Border.all(color: context.colors.border),
               ),
               child: Column(
                 children: [
@@ -492,16 +465,16 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
                           height: 32,
                           child: CircularProgressIndicator(strokeWidth: 2))
                       : Icon(Icons.upload_file_outlined,
-                          size: 32, color: textTertiary),
+                          size: 32, color: context.colors.textTertiary),
                   const SizedBox(height: AppSpacing.sm),
                   _fileName != null
                       ? Text(_fileName!,
-                          style: AppTextStyles.bodySmall(isDark: isDark)
-                              .copyWith(color: primaryColor),
+                          style: context.ts.bodySmall
+                              .copyWith(color: context.colors.primary),
                           textAlign: TextAlign.center)
                       : Text('Tap to select a .csv file',
-                          style: AppTextStyles.bodySmall(isDark: isDark)
-                              .copyWith(color: textSecondary),
+                          style: context.ts.bodySmall
+                              .copyWith(color: context.colors.textSecondary),
                           textAlign: TextAlign.center),
                 ],
               ),
@@ -514,7 +487,7 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: surfaceVariantColor,
+              color: context.colors.surfaceVariant,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -523,7 +496,7 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
                 Text('EXPECTED FORMAT',
                     style: TextStyle(
                         fontSize: 11,
-                        color: textTertiary,
+                        color: context.colors.textTertiary,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
@@ -533,7 +506,7 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
                   style: TextStyle(
                       fontFamily: 'Courier',
                       fontSize: 11,
-                      color: textSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.5),
                 ),
               ],
@@ -554,11 +527,11 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
                       widget.onImport(parsed);
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: AppColors.textInverseLight,
+                backgroundColor: context.colors.primary,
+                foregroundColor: context.colors.textInverse,
                 shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.buttonRadius),
-                disabledBackgroundColor: borderColor,
+                disabledBackgroundColor: context.colors.border,
               ),
               child: const Text('Import'),
             ),
@@ -574,16 +547,12 @@ class _CsvImportSheetState extends State<_CsvImportSheet> {
 class _ScheduleRow extends StatelessWidget {
   final String label;
   final DateTime? value;
-  final bool isDark;
-  final Color primaryColor;
   final VoidCallback onTap;
   final VoidCallback onClear;
 
   const _ScheduleRow({
     required this.label,
     required this.value,
-    required this.isDark,
-    required this.primaryColor,
     required this.onTap,
     required this.onClear,
   });
@@ -601,14 +570,14 @@ class _ScheduleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(label, style: AppTextStyles.bodySmall(isDark: isDark)),
+        Text(label, style: context.ts.bodySmall),
         const Spacer(),
         GestureDetector(
           onTap: onTap,
           child: Text(
             value != null ? _format(value!) : 'Not set',
-            style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-              color: value != null ? primaryColor : null,
+            style: context.ts.bodySmall.copyWith(
+              color: value != null ? context.colors.primary : null,
             ),
           ),
         ),

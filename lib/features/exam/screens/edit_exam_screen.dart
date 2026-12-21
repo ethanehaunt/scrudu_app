@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../app/router/app_router.dart';
@@ -91,12 +90,11 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
     _initialized = true;
   }
 
-  void _showQuestionsSheet(BuildContext context, bool isDark, Color primaryColor,
-      Color textSecondary, Color surfaceColor, Color borderColor) {
+  void _showQuestionsSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: surfaceColor,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (_) => DraggableScrollableSheet(
@@ -110,7 +108,7 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
             Container(
               width: 40, height: 4,
               decoration: BoxDecoration(
-                  color: borderColor, borderRadius: AppRadius.fullRadius),
+                  color: context.colors.border, borderRadius: AppRadius.fullRadius),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding,
@@ -119,11 +117,11 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Questions',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
+                      style: context.ts.bodyLarge
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                   Text('${_questions.length} total',
-                      style: AppTextStyles.labelSmall(isDark: isDark)
-                          .copyWith(color: textSecondary)),
+                      style: context.ts.labelSmall
+                          .copyWith(color: context.colors.textSecondary)),
                 ],
               ),
             ),
@@ -138,9 +136,9 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+                      color: context.colors.background,
                       borderRadius: AppRadius.smRadius,
-                      border: Border.all(color: borderColor),
+                      border: Border.all(color: context.colors.border),
                     ),
                     child: Theme(
                       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -150,17 +148,17 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                         leading: Container(
                           width: 24, height: 24,
                           decoration: BoxDecoration(
-                              color: primaryColor.withValues(alpha: 0.1),
+                              color: context.colors.primary.withValues(alpha: 0.1),
                               shape: BoxShape.circle),
                           child: Center(
                             child: Text('${i + 1}',
                                 style: TextStyle(fontSize: 11,
-                                    fontWeight: FontWeight.w700, color: primaryColor)),
+                                    fontWeight: FontWeight.w700, color: context.colors.primary)),
                           ),
                         ),
                         title: Text(
                             q.textCtrl.text.isEmpty ? 'Question ${i + 1}' : q.textCtrl.text,
-                            style: AppTextStyles.bodySmall(isDark: isDark),
+                            style: context.ts.bodySmall,
                             maxLines: 2, overflow: TextOverflow.ellipsis),
                         children: q.optionCtrls.asMap().entries.map<Widget>((e) {
                           final isCorrect = e.key == q.correctIndex;
@@ -174,7 +172,7 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                                     ? Icons.check_circle_outline
                                     : Icons.radio_button_unchecked,
                                 size: 14,
-                                color: isCorrect ? AppColors.successLight : textSecondary,
+                                color: isCorrect ? context.colors.success : context.colors.textSecondary,
                               ),
                               const SizedBox(width: AppSpacing.xs),
                               Expanded(
@@ -182,10 +180,10 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                                     e.value.text.isEmpty
                                         ? 'Option ${String.fromCharCode(65 + e.key)}'
                                         : e.value.text,
-                                    style: AppTextStyles.bodySmall(isDark: isDark)
+                                    style: context.ts.bodySmall
                                         .copyWith(
                                             color: isCorrect
-                                                ? AppColors.successLight
+                                                ? context.colors.success
                                                 : null)),
                               ),
                             ]),
@@ -205,36 +203,30 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final exam = exams.where((e) => e.id == widget.examId).firstOrNull;
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     if (exam == null) {
       return Scaffold(
         appBar: AppBar(),
         body: Center(child: Text('Exam not found',
-            style: AppTextStyles.bodyLarge(isDark: isDark))),
+            style: context.ts.bodyLarge)),
       );
     }
 
     _init(exam);
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left, size: 28,
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+              color: context.colors.textPrimary),
           onPressed: () {
             if (_step > 1) {
               setState(() => _step--);
@@ -247,17 +239,17 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
         ),
         title: Row(
           children: [
-            Text('Edit Exam', style: AppTextStyles.h4(isDark: isDark)),
+            Text('Edit Exam', style: context.ts.h4),
             const Spacer(),
             ExamStepIndicator(
-                current: _step, total: 3, isDark: isDark, primaryColor: primaryColor),
+                current: _step, total: 3),
           ],
         ),
       ),
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(AppSpacing.screenPadding, AppSpacing.md,
             AppSpacing.screenPadding, AppSpacing.xl),
-        color: bgColor,
+        color: context.colors.background,
         child: Row(
           children: [
             if (_step > 1) ...[
@@ -265,9 +257,9 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 child: OutlinedButton(
                   onPressed: () => setState(() => _step--),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: bgColor,
-                    foregroundColor: primaryColor,
-                    side: BorderSide(color: borderColor),
+                    backgroundColor: context.colors.background,
+                    foregroundColor: context.colors.primary,
+                    side: BorderSide(color: context.colors.border),
                     minimumSize: const Size(double.infinity, AppSpacing.buttonHeightLarge),
                     shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                   ),
@@ -284,8 +276,8 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                         setState(() => _step++);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        foregroundColor: AppColors.textInverseLight,
+                        backgroundColor: context.colors.primary,
+                        foregroundColor: context.colors.textInverse,
                         minimumSize: const Size(double.infinity, AppSpacing.buttonHeightLarge),
                         shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                       ),
@@ -359,58 +351,58 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                               }
                             },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        foregroundColor: AppColors.textInverseLight,
+                        backgroundColor: context.colors.primary,
+                        foregroundColor: context.colors.textInverse,
                         minimumSize: const Size(double.infinity, AppSpacing.buttonHeightLarge),
                         shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                       ),
                       child: _isSaving
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20, height: 20,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: AppColors.textInverseLight))
-                          : Text('Save Changes', style: AppTextStyles.button()),
+                                  strokeWidth: 2, color: context.colors.textInverse))
+                          : Text('Save Changes', style: context.ts.button),
                     ),
             ),
           ],
         ),
       ),
       body: _step == 1
-          ? _buildStep1(isDark, bgColor, primaryColor)
+          ? _buildStep1()
           : _step == 2
-              ? _buildStep2(isDark, bgColor, primaryColor, surfaceColor, borderColor, textSecondary)
-              : _buildStep3(isDark, bgColor, primaryColor, surfaceColor, borderColor, textSecondary),
+              ? _buildStep2()
+              : _buildStep3(),
     );
   }
 
   // ── Step 1: Basic Info ─────────────────────────────────────────────────────
 
-  Widget _buildStep1(bool isDark, Color bgColor, Color primaryColor) {
+  Widget _buildStep1() {
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
           Text('Basic Information',
-              style: AppTextStyles.bodyLarge(isDark: isDark)
+              style: context.ts.bodyLarge
                   .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: AppSpacing.xl),
 
-          FormLabel('Exam Title', isDark: isDark),
+          FormLabel('Exam Title'),
           const SizedBox(height: AppSpacing.sm),
           TextFormField(
             controller: _titleCtrl,
-            style: AppTextStyles.bodyMedium(isDark: isDark),
+            style: context.ts.bodyMedium,
             decoration: const InputDecoration(hintText: 'e.g. Math Mid-Term Exam'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Title is required' : null,
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          FormLabel('Description', isDark: isDark),
+          FormLabel('Description'),
           const SizedBox(height: AppSpacing.sm),
           TextFormField(
             controller: _descCtrl,
-            style: AppTextStyles.bodyMedium(isDark: isDark),
+            style: context.ts.bodyMedium,
             maxLines: 3,
             decoration: const InputDecoration(hintText: 'What topics does this exam cover?'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Description is required' : null,
@@ -423,11 +415,11 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FormLabel('Duration (mins)', isDark: isDark),
+                    FormLabel('Duration (mins)'),
                     const SizedBox(height: AppSpacing.sm),
                     TextFormField(
                       controller: _durationCtrl,
-                      style: AppTextStyles.bodyMedium(isDark: isDark),
+                      style: context.ts.bodyMedium,
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
@@ -442,11 +434,11 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FormLabel('Marks per Question', isDark: isDark),
+                    FormLabel('Marks per Question'),
                     const SizedBox(height: AppSpacing.sm),
                     TextFormField(
                       controller: _marksCtrl,
-                      style: AppTextStyles.bodyMedium(isDark: isDark),
+                      style: context.ts.bodyMedium,
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
@@ -460,11 +452,11 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          FormLabel('Pass Threshold (%)', isDark: isDark),
+          FormLabel('Pass Threshold (%)'),
           const SizedBox(height: AppSpacing.sm),
           TextFormField(
             controller: _passThresholdCtrl,
-            style: AppTextStyles.bodyMedium(isDark: isDark),
+            style: context.ts.bodyMedium,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(hintText: '70'),
             validator: (v) {
@@ -475,11 +467,11 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          FormLabel('Questions per Attempt (optional)', isDark: isDark),
+          FormLabel('Questions per Attempt (optional)'),
           const SizedBox(height: AppSpacing.sm),
           TextFormField(
             controller: _poolSizeCtrl,
-            style: AppTextStyles.bodyMedium(isDark: isDark),
+            style: context.ts.bodyMedium,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
                 hintText: 'Leave blank to show all questions'),
@@ -497,7 +489,6 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
           const SizedBox(height: AppSpacing.xl),
 
           _EditResultReleaseSelector(
-            isDark: isDark,
             releaseMode: _resultReleaseMode,
             releasedAt: _resultReleasedAt,
             onModeChanged: (mode) => setState(() {
@@ -509,7 +500,6 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
           const SizedBox(height: AppSpacing.xl),
 
           _EditClassSelector(
-            isDark: isDark,
             selectedClassId: _classId,
             onChanged: (val) => setState(() => _classId = val),
           ),
@@ -521,13 +511,12 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
 
   // ── Step 2: Questions ──────────────────────────────────────────────────────
 
-  Widget _buildStep2(bool isDark, Color bgColor, Color primaryColor,
-      Color surfaceColor, Color borderColor, Color textSecondary) {
+  Widget _buildStep2() {
     return Column(
       children: [
         // Pinned header
         Container(
-          color: bgColor,
+          color: context.colors.background,
           padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding,
               AppSpacing.md, AppSpacing.screenPadding, AppSpacing.sm),
           child: Column(
@@ -537,7 +526,7 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Questions (${_questions.length})',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
+                      style: context.ts.bodyLarge
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                   Row(
                     children: [
@@ -549,13 +538,13 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                               horizontal: AppSpacing.sm, vertical: 4),
                           decoration: BoxDecoration(
                             color: _publish
-                                ? AppColors.successLight.withValues(alpha: 0.12)
-                                : AppColors.warningLight.withValues(alpha: 0.12),
+                                ? context.colors.success.withValues(alpha: 0.12)
+                                : context.colors.warning.withValues(alpha: 0.12),
                             borderRadius: AppRadius.fullRadius,
                             border: Border.all(
                               color: _publish
-                                  ? AppColors.successLight.withValues(alpha: 0.5)
-                                  : AppColors.warningLight.withValues(alpha: 0.5),
+                                  ? context.colors.success.withValues(alpha: 0.5)
+                                  : context.colors.warning.withValues(alpha: 0.5),
                             ),
                           ),
                           child: Row(
@@ -567,8 +556,8 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                                     : Icons.edit_note_outlined,
                                 size: 13,
                                 color: _publish
-                                    ? AppColors.successLight
-                                    : AppColors.warningLight,
+                                    ? context.colors.success
+                                    : context.colors.warning,
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -577,8 +566,8 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: _publish
-                                      ? AppColors.successLight
-                                      : AppColors.warningLight,
+                                      ? context.colors.success
+                                      : context.colors.warning,
                                 ),
                               ),
                             ],
@@ -589,9 +578,9 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                       TextButton.icon(
                         onPressed: () =>
                             setState(() => _questions.add(QuestionDraft())),
-                        icon: Icon(Icons.add, size: 16, color: primaryColor),
+                        icon: Icon(Icons.add, size: 16, color: context.colors.primary),
                         label: Text('Add',
-                            style: TextStyle(color: primaryColor, fontSize: 13)),
+                            style: TextStyle(color: context.colors.primary, fontSize: 13)),
                       ),
                     ],
                   ),
@@ -602,13 +591,13 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
               Row(
                 children: [
                   Text('Shuffle Questions',
-                      style: AppTextStyles.bodySmall(isDark: isDark)),
+                      style: context.ts.bodySmall),
                   const Spacer(),
                   Switch(
                     value: _shuffle,
                     onChanged: (val) => setState(() => _shuffle = val),
-                    activeThumbColor: primaryColor,
-                    activeTrackColor: primaryColor.withValues(alpha: 0.4),
+                    activeThumbColor: context.colors.primary,
+                    activeTrackColor: context.colors.primary.withValues(alpha: 0.4),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ],
@@ -617,15 +606,15 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
               Row(
                 children: [
                   Text('Max Attempts',
-                      style: AppTextStyles.bodySmall(isDark: isDark)),
+                      style: context.ts.bodySmall),
                   const Spacer(),
                   DropdownButton<int>(
                     value: _maxAttempts,
                     underline: const SizedBox.shrink(),
-                    style: AppTextStyles.bodySmall(isDark: isDark)
-                        .copyWith(color: primaryColor),
+                    style: context.ts.bodySmall
+                        .copyWith(color: context.colors.primary),
                     dropdownColor:
-                        isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                        context.colors.surface,
                     items: const [
                       DropdownMenuItem(value: 0, child: Text('Unlimited')),
                       DropdownMenuItem(value: 1, child: Text('1')),
@@ -643,23 +632,23 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
               Row(
                 children: [
                   Text('Negative Marks / Wrong',
-                      style: AppTextStyles.bodySmall(isDark: isDark)),
+                      style: context.ts.bodySmall),
                   const Spacer(),
                   SizedBox(
                     width: 70,
                     child: TextField(
                       controller: _negMarksCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: AppTextStyles.bodySmall(isDark: isDark)
-                          .copyWith(color: primaryColor),
+                      style: context.ts.bodySmall
+                          .copyWith(color: context.colors.primary),
                       decoration: InputDecoration(
                         hintText: '0',
-                        hintStyle: AppTextStyles.bodySmall(isDark: isDark),
+                        hintStyle: context.ts.bodySmall,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         isDense: true,
                         border: OutlineInputBorder(
                           borderRadius: AppRadius.smRadius,
-                          borderSide: BorderSide(color: isDark ? AppColors.borderDark : AppColors.borderLight),
+                          borderSide: BorderSide(color: context.colors.border),
                         ),
                       ),
                       textAlign: TextAlign.center,
@@ -671,8 +660,6 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
               _EditScheduleRow(
                 label: 'Start Window',
                 value: _scheduledStart,
-                isDark: isDark,
-                primaryColor: primaryColor,
                 onTap: () async {
                   final now = DateTime.now();
                   final date = await showDatePicker(
@@ -696,8 +683,6 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
               _EditScheduleRow(
                 label: 'End Window',
                 value: _scheduledEnd,
-                isDark: isDark,
-                primaryColor: primaryColor,
                 onTap: () async {
                   final now = DateTime.now();
                   final date = await showDatePicker(
@@ -731,8 +716,6 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
                 return QuestionCard(
                   index: i,
                   draft: q,
-                  isDark: isDark,
-                  primaryColor: primaryColor,
                   onRemove: _questions.length > 1
                       ? () => setState(() => _questions.removeAt(i))
                       : null,
@@ -749,8 +732,7 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
 
   // ── Step 3: Review ─────────────────────────────────────────────────────────
 
-  Widget _buildStep3(bool isDark, Color bgColor, Color primaryColor,
-      Color surfaceColor, Color borderColor, Color textSecondary) {
+  Widget _buildStep3() {
     final marksPerQ = int.tryParse(_marksCtrl.text) ?? 0;
     final total = marksPerQ * _questions.length;
 
@@ -758,65 +740,63 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
         Text('Review & Save',
-            style: AppTextStyles.bodyLarge(isDark: isDark)
+            style: context.ts.bodyLarge
                 .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
         const SizedBox(height: AppSpacing.sm),
         Text('Review your changes before saving.',
-            style: AppTextStyles.bodyMedium(isDark: isDark)
-                .copyWith(color: textSecondary)),
+            style: context.ts.bodyMedium
+                .copyWith(color: context.colors.textSecondary)),
         const SizedBox(height: AppSpacing.xl),
 
         Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: surfaceColor,
+            color: context.colors.surface,
             borderRadius: AppRadius.lgRadius,
-            border: Border.all(color: borderColor),
+            border: Border.all(color: context.colors.border),
           ),
           child: Column(
             children: [
-              ReviewRow(label: 'Title', value: _titleCtrl.text, isDark: isDark),
-              Divider(color: borderColor, height: 1),
-              ReviewRow(label: 'Description', value: _descCtrl.text, isDark: isDark),
-              Divider(color: borderColor, height: 1),
-              ReviewRow(label: 'Duration', value: '${_durationCtrl.text} minutes', isDark: isDark),
-              Divider(color: borderColor, height: 1),
-              ReviewRow(label: 'Marks per Question', value: _marksCtrl.text, isDark: isDark),
-              Divider(color: borderColor, height: 1),
+              ReviewRow(label: 'Title', value: _titleCtrl.text),
+              Divider(color: context.colors.border, height: 1),
+              ReviewRow(label: 'Description', value: _descCtrl.text),
+              Divider(color: context.colors.border, height: 1),
+              ReviewRow(label: 'Duration', value: '${_durationCtrl.text} minutes'),
+              Divider(color: context.colors.border, height: 1),
+              ReviewRow(label: 'Marks per Question', value: _marksCtrl.text),
+              Divider(color: context.colors.border, height: 1),
               ReviewRow(
                   label: 'Total Marks',
-                  value: '$total ($marksPerQ × ${_questions.length} questions)',
-                  isDark: isDark),
+                  value: '$total ($marksPerQ × ${_questions.length} questions)'),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
 
         InkWell(
-          onTap: () => _showQuestionsSheet(
-              context, isDark, primaryColor, textSecondary, surfaceColor, borderColor),
+          onTap: () => _showQuestionsSheet(context),
           borderRadius: AppRadius.mdRadius,
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: surfaceColor,
+              color: context.colors.surface,
               borderRadius: AppRadius.mdRadius,
-              border: Border.all(color: borderColor),
+              border: Border.all(color: context.colors.border),
             ),
             child: Row(
               children: [
-                Icon(Icons.help_outline, size: 20, color: primaryColor),
+                Icon(Icons.help_outline, size: 20, color: context.colors.primary),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text('View Questions',
-                      style: AppTextStyles.bodyMedium(isDark: isDark)
-                          .copyWith(color: primaryColor, fontWeight: FontWeight.w600)),
+                      style: context.ts.bodyMedium
+                          .copyWith(color: context.colors.primary, fontWeight: FontWeight.w600)),
                 ),
                 Text('${_questions.length} total',
-                    style: AppTextStyles.labelSmall(isDark: isDark)
-                        .copyWith(color: textSecondary)),
+                    style: context.ts.labelSmall
+                        .copyWith(color: context.colors.textSecondary)),
                 const SizedBox(width: AppSpacing.xs),
-                Icon(Icons.chevron_right, size: 18, color: textSecondary),
+                Icon(Icons.chevron_right, size: 18, color: context.colors.textSecondary),
               ],
             ),
           ),
@@ -830,14 +810,12 @@ class _EditExamScreenState extends ConsumerState<EditExamScreen> {
 // ── Edit Result Release Selector ──────────────────────────────────────────────
 
 class _EditResultReleaseSelector extends StatelessWidget {
-  final bool isDark;
   final String releaseMode;
   final DateTime? releasedAt;
   final ValueChanged<String> onModeChanged;
   final ValueChanged<DateTime> onDateChanged;
 
   const _EditResultReleaseSelector({
-    required this.isDark,
     required this.releaseMode,
     required this.releasedAt,
     required this.onModeChanged,
@@ -850,15 +828,12 @@ class _EditResultReleaseSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final isScheduled = releaseMode == 'scheduled';
+final isScheduled = releaseMode == 'scheduled';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormLabel('Result Visibility', isDark: isDark),
+        FormLabel('Result Visibility'),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
@@ -867,7 +842,6 @@ class _EditResultReleaseSelector extends StatelessWidget {
                 label: 'Immediate',
                 icon: Icons.visibility_outlined,
                 selected: !isScheduled,
-                isDark: isDark,
                 onTap: () => onModeChanged('immediate'),
               ),
             ),
@@ -877,7 +851,6 @@ class _EditResultReleaseSelector extends StatelessWidget {
                 label: 'Scheduled',
                 icon: Icons.schedule_outlined,
                 selected: isScheduled,
-                isDark: isDark,
                 onTap: () => onModeChanged('scheduled'),
               ),
             ),
@@ -907,19 +880,19 @@ class _EditResultReleaseSelector extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md, vertical: AppSpacing.sm),
               decoration: BoxDecoration(
-                border: Border.all(color: borderColor),
+                border: Border.all(color: context.colors.border),
                 borderRadius: AppRadius.smRadius,
               ),
               child: Row(children: [
                 Icon(Icons.calendar_today_outlined,
-                    size: 16, color: primaryColor),
+                    size: 16, color: context.colors.primary),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   releasedAt != null
                       ? _fmt(releasedAt!)
                       : 'Set release date & time',
-                  style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-                    color: releasedAt != null ? primaryColor : textSecondary,
+                  style: context.ts.bodySmall.copyWith(
+                    color: releasedAt != null ? context.colors.primary : context.colors.textSecondary,
                   ),
                 ),
               ]),
@@ -928,8 +901,8 @@ class _EditResultReleaseSelector extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Students see a "pending" screen until this date.',
-            style: AppTextStyles.labelSmall(isDark: isDark)
-                .copyWith(color: textSecondary),
+            style: context.ts.labelSmall
+                .copyWith(color: context.colors.textSecondary),
           ),
         ],
       ],
@@ -941,29 +914,25 @@ class _Chip extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool selected;
-  final bool isDark;
   final VoidCallback onTap;
   const _Chip(
       {required this.label,
       required this.icon,
       required this.selected,
-      required this.isDark,
       required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    return GestureDetector(
+return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.sm, horizontal: AppSpacing.md),
         decoration: BoxDecoration(
-          color: selected ? primaryColor.withValues(alpha: 0.1) : Colors.transparent,
+          color: selected ? context.colors.primary.withValues(alpha: 0.1) : Colors.transparent,
           border: Border.all(
-              color: selected ? primaryColor : borderColor,
+              color: selected ? context.colors.primary : context.colors.border,
               width: selected ? 1.5 : 1),
           borderRadius: AppRadius.smRadius,
         ),
@@ -973,14 +942,12 @@ class _Chip extends StatelessWidget {
             Icon(icon,
                 size: 15,
                 color: selected
-                    ? primaryColor
-                    : (isDark
-                        ? AppColors.textSecondaryDark
-                        : AppColors.textSecondaryLight)),
+                    ? context.colors.primary
+                    : (context.colors.textSecondary)),
             const SizedBox(width: 6),
             Text(label,
-                style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-                  color: selected ? primaryColor : null,
+                style: context.ts.bodySmall.copyWith(
+                  color: selected ? context.colors.primary : null,
                   fontWeight: selected ? FontWeight.w600 : null,
                 )),
           ],
@@ -993,12 +960,10 @@ class _Chip extends StatelessWidget {
 // ── Edit Class Selector ───────────────────────────────────────────────────────
 
 class _EditClassSelector extends ConsumerWidget {
-  final bool isDark;
   final String? selectedClassId;
   final ValueChanged<String?> onChanged;
   const _EditClassSelector(
-      {required this.isDark,
-      required this.selectedClassId,
+      {required this.selectedClassId,
       required this.onChanged});
 
   @override
@@ -1008,12 +973,12 @@ class _EditClassSelector extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormLabel('Scope to Class (optional)', isDark: isDark),
+        FormLabel('Scope to Class (optional)'),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String?>(
           value: selectedClassId,
           decoration: const InputDecoration(hintText: 'All students (no class)'),
-          style: AppTextStyles.bodyMedium(isDark: isDark),
+          style: context.ts.bodyMedium,
           items: [
             const DropdownMenuItem<String?>(
               value: null,
@@ -1036,16 +1001,12 @@ class _EditClassSelector extends ConsumerWidget {
 class _EditScheduleRow extends StatelessWidget {
   final String label;
   final DateTime? value;
-  final bool isDark;
-  final Color primaryColor;
   final VoidCallback onTap;
   final VoidCallback onClear;
 
   const _EditScheduleRow({
     required this.label,
     required this.value,
-    required this.isDark,
-    required this.primaryColor,
     required this.onTap,
     required this.onClear,
   });
@@ -1063,14 +1024,14 @@ class _EditScheduleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(label, style: AppTextStyles.bodySmall(isDark: isDark)),
+        Text(label, style: context.ts.bodySmall),
         const Spacer(),
         GestureDetector(
           onTap: onTap,
           child: Text(
             value != null ? _format(value!) : 'Not set',
-            style: AppTextStyles.bodySmall(isDark: isDark).copyWith(
-              color: value != null ? primaryColor : null,
+            style: context.ts.bodySmall.copyWith(
+              color: value != null ? context.colors.primary : null,
             ),
           ),
         ),

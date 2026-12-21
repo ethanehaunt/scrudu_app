@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/widgets/teacher_bottom_nav.dart';
@@ -14,28 +13,22 @@ class TeacherDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
     final user = ref.watch(currentUserProvider);
     final examsAsync = ref.watch(examsProvider);
     final isLoading = examsAsync.isLoading;
     final teacherExams = ref.watch(teacherExamsProvider);
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     if (examsAsync.hasError && teacherExams.isEmpty) {
       return Scaffold(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         body: AppErrorWidget(
           message: 'Failed to load exams.\nCheck your connection and try again.',
           onRetry: () => ref.read(examsProvider.notifier).reload(),
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () => context.go('${AppRoutes.createExamStep1}?from=dashboard'),
-          backgroundColor: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-          foregroundColor: AppColors.textInverseLight,
+          backgroundColor: context.colors.primary,
+          foregroundColor: context.colors.textInverse,
           child: const Icon(Icons.add),
         ),
         bottomNavigationBar: const TeacherBottomNav(currentRoute: '/teacher-dashboard'),
@@ -49,11 +42,11 @@ class TeacherDashboardScreen extends ConsumerWidget {
     final recentExams = teacherExams.take(3).toList();
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.go('${AppRoutes.createExamStep1}?from=dashboard'),
-        backgroundColor: primaryColor,
-        foregroundColor: AppColors.textInverseLight,
+        backgroundColor: context.colors.primary,
+        foregroundColor: context.colors.textInverse,
         child: const Icon(Icons.add),
       ),
       body: SafeArea(
@@ -71,12 +64,12 @@ class TeacherDashboardScreen extends ConsumerWidget {
                 children: [
                   Text(
                     'Hello, ${user.name.split(' ').first}! 👋',
-                    style: AppTextStyles.h2(isDark: isDark),
+                    style: context.ts.h2,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text('Manage your exams',
-                      style: AppTextStyles.bodyMedium(isDark: isDark)
-                          .copyWith(color: textSecondary)),
+                      style: context.ts.bodyMedium
+                          .copyWith(color: context.colors.textSecondary)),
                 ],
               ),
               const SizedBox(height: AppSpacing.xxxl),
@@ -88,23 +81,20 @@ class TeacherDashboardScreen extends ConsumerWidget {
                     value: '${teacherExams.length}',
                     label: 'Total Exams',
                     icon: Icons.assignment_outlined,
-                    isDark: isDark,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   _StatCard(
                     value: '$publishedCount',
                     label: 'Published',
                     icon: Icons.public_outlined,
-                    color: AppColors.successLight,
-                    isDark: isDark,
+                    color: context.colors.success,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   _StatCard(
                     value: '$draftCount',
                     label: 'Drafts',
                     icon: Icons.edit_note_outlined,
-                    color: AppColors.warningLight,
-                    isDark: isDark,
+                    color: context.colors.warning,
                   ),
                 ],
               ),
@@ -115,13 +105,13 @@ class TeacherDashboardScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Recent Exams',
-                      style: AppTextStyles.bodyLarge(isDark: isDark)
+                      style: context.ts.bodyLarge
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                   GestureDetector(
                     onTap: () => context.go(AppRoutes.teacherExams),
                     child: Text('See all',
-                        style: AppTextStyles.labelSmall(isDark: isDark)
-                            .copyWith(color: primaryColor)),
+                        style: context.ts.labelSmall
+                            .copyWith(color: context.colors.primary)),
                   ),
                 ],
               ),
@@ -131,13 +121,13 @@ class TeacherDashboardScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     borderRadius: AppRadius.mdRadius,
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Center(
                     child: Text('No exams yet. Create your first exam!',
-                        style: AppTextStyles.bodyMedium(isDark: isDark)),
+                        style: context.ts.bodyMedium),
                   ),
                 )
               else
@@ -152,9 +142,9 @@ class TeacherDashboardScreen extends ConsumerWidget {
                       child: Container(
                         padding: const EdgeInsets.all(AppSpacing.lg),
                         decoration: BoxDecoration(
-                          color: surfaceColor,
+                          color: context.colors.surface,
                           borderRadius: AppRadius.mdRadius,
-                          border: Border.all(color: borderColor),
+                          border: Border.all(color: context.colors.border),
                         ),
                         child: Row(
                           children: [
@@ -163,8 +153,7 @@ class TeacherDashboardScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(exam.title,
-                                      style: AppTextStyles.bodyLarge(
-                                              isDark: isDark)
+                                      style: context.ts.bodyLarge
                                           .copyWith(
                                               fontWeight: FontWeight.w500),
                                       maxLines: 1,
@@ -172,9 +161,8 @@ class TeacherDashboardScreen extends ConsumerWidget {
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     '${exam.questionCount} question${exam.questionCount == 1 ? '' : 's'}${examDraftCount == 1 ? ' · draft' : ''}',
-                                    style: AppTextStyles.bodySmall(
-                                            isDark: isDark)
-                                        .copyWith(color: textSecondary),
+                                    style: context.ts.bodySmall
+                                        .copyWith(color: context.colors.textSecondary),
                                   ),
                                 ],
                               ),
@@ -192,21 +180,21 @@ class TeacherDashboardScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: AppColors.warningLight.withValues(alpha: 0.08),
+                    color: context.colors.warning.withValues(alpha: 0.08),
                     borderRadius: AppRadius.mdRadius,
                     border: Border.all(
-                        color: AppColors.warningLight.withValues(alpha: 0.35)),
+                        color: context.colors.warning.withValues(alpha: 0.35)),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.edit_note_outlined,
-                          color: AppColors.warningLight, size: 20),
+                          color: context.colors.warning, size: 20),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(
                           'You have $draftCount draft${draftCount == 1 ? '' : 's'} waiting to be published.',
-                          style: AppTextStyles.bodySmall(isDark: isDark)
-                              .copyWith(color: AppColors.warningLight),
+                          style: context.ts.bodySmall
+                              .copyWith(color: context.colors.warning),
                         ),
                       ),
                       TextButton(
@@ -214,7 +202,7 @@ class TeacherDashboardScreen extends ConsumerWidget {
                             '${AppRoutes.teacherExams}?filter=draft'),
                         child: Text('View',
                             style: TextStyle(
-                                color: AppColors.warningLight, fontSize: 13)),
+                                color: context.colors.warning, fontSize: 13)),
                       ),
                     ],
                   ),
@@ -249,35 +237,33 @@ class _StatCard extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color? color;
-  final bool isDark;
 
   const _StatCard({
     required this.value,
     required this.label,
     required this.icon,
-    required this.isDark,
     this.color,
   });
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? (isDark ? AppColors.primaryDark : AppColors.primaryLight);
+    final c = color ?? (context.colors.primary);
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          color: context.colors.surface,
           borderRadius: AppRadius.mdRadius,
           border: Border.all(
-              color: isDark ? AppColors.borderDark : AppColors.borderLight),
+              color: context.colors.border),
         ),
         child: Column(
           children: [
             Icon(icon, size: 24, color: c),
             const SizedBox(height: AppSpacing.xs),
-            Text(value, style: AppTextStyles.h3(isDark: isDark)),
+            Text(value, style: context.ts.h3),
             Text(label,
-                style: AppTextStyles.labelSmall(isDark: isDark),
+                style: context.ts.labelSmall,
                 textAlign: TextAlign.center),
           ],
         ),

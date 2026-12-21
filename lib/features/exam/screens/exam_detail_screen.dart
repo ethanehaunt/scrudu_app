@@ -25,7 +25,7 @@ class ExamDetailScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(),
         body: Center(
-          child: Text('Exam not found', style: AppTextStyles.bodyLarge(isDark: isDark)),
+          child: Text('Exam not found', style: context.ts.bodyLarge),
         ),
       );
     }
@@ -35,13 +35,9 @@ class ExamDetailScreen extends ConsumerWidget {
         .where((a) => a.examId == examId && a.status == AttemptStatus.submitted)
         .firstOrNull;
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -54,9 +50,7 @@ class ExamDetailScreen extends ConsumerWidget {
                   IconButton(
                     icon: Icon(Icons.chevron_left,
                         size: 28,
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : AppColors.textPrimaryLight),
+                        color: context.colors.textPrimary),
                     onPressed: () {
                       if (context.canPop()) {
                         context.pop();
@@ -71,7 +65,7 @@ class ExamDetailScreen extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       exam.title,
-                      style: AppTextStyles.h3(isDark: isDark),
+                      style: context.ts.h3,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -92,13 +86,13 @@ class ExamDetailScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       decoration: BoxDecoration(
                         color: previousAttempt.percentage >= 70
-                            ? AppColors.successLight.withValues(alpha: 0.1)
-                            : AppColors.warningLight.withValues(alpha: 0.1),
+                            ? context.colors.success.withValues(alpha: 0.1)
+                            : context.colors.warning.withValues(alpha: 0.1),
                         borderRadius: AppRadius.mdRadius,
                         border: Border.all(
                           color: previousAttempt.percentage >= 70
-                              ? AppColors.successLight.withValues(alpha: 0.4)
-                              : AppColors.warningLight.withValues(alpha: 0.4),
+                              ? context.colors.success.withValues(alpha: 0.4)
+                              : context.colors.warning.withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -108,8 +102,8 @@ class ExamDetailScreen extends ConsumerWidget {
                                 ? Icons.check_circle_outline
                                 : Icons.info_outline,
                             color: previousAttempt.percentage >= 70
-                                ? AppColors.successLight
-                                : AppColors.warningLight,
+                                ? context.colors.success
+                                : context.colors.warning,
                           ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
@@ -118,11 +112,11 @@ class ExamDetailScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   'Previous attempt',
-                                  style: AppTextStyles.labelMedium(isDark: isDark),
+                                  style: context.ts.labelMedium,
                                 ),
                                 Text(
                                   '${previousAttempt.score}/${previousAttempt.totalMarks} · ${previousAttempt.percentage.toStringAsFixed(0)}%',
-                                  style: AppTextStyles.bodySmall(isDark: isDark),
+                                  style: context.ts.bodySmall,
                                 ),
                               ],
                             ),
@@ -132,7 +126,7 @@ class ExamDetailScreen extends ConsumerWidget {
                               AppRoutes.examResultPath(previousAttempt.id),
                             ),
                             child: Text('View',
-                                style: TextStyle(color: primaryColor)),
+                                style: TextStyle(color: context.colors.primary)),
                           ),
                         ],
                       ),
@@ -144,9 +138,9 @@ class ExamDetailScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: surfaceColor,
+                      color: context.colors.surface,
                       borderRadius: AppRadius.mdRadius,
-                      border: Border.all(color: borderColor),
+                      border: Border.all(color: context.colors.border),
                     ),
                     child: Row(
                       children: [
@@ -154,21 +148,18 @@ class ExamDetailScreen extends ConsumerWidget {
                           icon: Icons.help_outline,
                           value: '${exam.questionCount}',
                           label: 'Questions',
-                          isDark: isDark,
                         ),
                         _Divider(),
                         _StatItem(
                           icon: Icons.timer_outlined,
                           value: '${exam.durationMinutes}',
                           label: 'Minutes',
-                          isDark: isDark,
                         ),
                         _Divider(),
                         _StatItem(
                           icon: Icons.star_outline,
                           value: '${exam.totalMarks}',
                           label: 'Total Marks',
-                          isDark: isDark,
                         ),
                       ],
                     ),
@@ -179,9 +170,9 @@ class ExamDetailScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: surfaceColor,
+                      color: context.colors.surface,
                       borderRadius: AppRadius.mdRadius,
-                      border: isDark ? Border.all(color: borderColor) : null,
+                      border: isDark ? Border.all(color: context.colors.border) : null,
                       boxShadow: isDark
                           ? null
                           : [
@@ -197,16 +188,14 @@ class ExamDetailScreen extends ConsumerWidget {
                           icon: Icons.calendar_today_outlined,
                           label: 'Created on',
                           value: _fmt(exam.createdAt),
-                          isDark: isDark,
                         ),
-                        _MetaDivider(isDark: isDark),
+                        const _MetaDivider(),
                         _MetaRow(
                           icon: Icons.person_outline,
                           label: 'Created by',
                           value: exam.teacherName ?? 'Teacher',
-                          isDark: isDark,
                         ),
-                        _MetaDivider(isDark: isDark),
+                        const _MetaDivider(),
                         _MetaRow(
                           icon: Icons.event_available_outlined,
                           label: 'Active till',
@@ -214,15 +203,13 @@ class ExamDetailScreen extends ConsumerWidget {
                               ? _fmt(exam.publishedAt!
                                   .add(const Duration(days: 30)))
                               : '—',
-                          isDark: isDark,
                         ),
-                        _MetaDivider(isDark: isDark),
+                        const _MetaDivider(),
                         _MetaRow(
                           icon: Icons.verified_outlined,
                           label: 'Passing marks',
                           value: '70%  (${(exam.totalMarks * 0.7).ceil()} / ${exam.totalMarks})',
-                          isDark: isDark,
-                          valueColor: primaryColor,
+                          valueColor: context.colors.primary,
                         ),
                       ],
                     ),
@@ -231,16 +218,16 @@ class ExamDetailScreen extends ConsumerWidget {
 
                   // ── Description ────────────────────────────────────────
                   Text('About this exam',
-                      style: AppTextStyles.h4(isDark: isDark)),
+                      style: context.ts.h4),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     exam.description,
-                    style: AppTextStyles.bodyMedium(isDark: isDark),
+                    style: context.ts.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.xl),
 
                   // ── Instructions ───────────────────────────────────────
-                  Text('Instructions', style: AppTextStyles.h4(isDark: isDark)),
+                  Text('Instructions', style: context.ts.h4),
                   const SizedBox(height: AppSpacing.sm),
                   ...[
                     'Read each question carefully before answering.',
@@ -259,15 +246,14 @@ class ExamDetailScreen extends ConsumerWidget {
                               width: 6,
                               height: 6,
                               decoration: BoxDecoration(
-                                color: primaryColor,
+                                color: context.colors.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(instruction,
-                                  style: AppTextStyles.bodyMedium(
-                                      isDark: isDark)),
+                                  style: context.ts.bodyMedium),
                             ),
                           ],
                         ),
@@ -289,7 +275,7 @@ class ExamDetailScreen extends ConsumerWidget {
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(
                         previousAttempt != null ? 'Retake Exam' : 'Start Exam',
-                        style: AppTextStyles.button(),
+                        style: context.ts.button,
                       ),
                     ),
                   ),
@@ -316,34 +302,31 @@ class _MetaRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final bool isDark;
   final Color? valueColor;
 
   const _MetaRow({
     required this.icon,
     required this.label,
     required this.value,
-    required this.isDark,
     this.valueColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final text2 = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    return Padding(
+return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: text2),
+          Icon(icon, size: 16, color: context.colors.textSecondary),
           const SizedBox(width: AppSpacing.sm),
           Text(label,
-              style: AppTextStyles.labelSmall(isDark: isDark)
-                  .copyWith(color: text2)),
+              style: context.ts.labelSmall
+                  .copyWith(color: context.colors.textSecondary)),
           const Spacer(),
           Text(value,
-              style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
+              style: context.ts.labelSmall.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: valueColor ?? (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight))),
+                  color: valueColor ?? (context.colors.textPrimary))),
         ],
       ),
     );
@@ -351,13 +334,12 @@ class _MetaRow extends StatelessWidget {
 }
 
 class _MetaDivider extends StatelessWidget {
-  final bool isDark;
-  const _MetaDivider({required this.isDark});
+  const _MetaDivider();
 
   @override
   Widget build(BuildContext context) => Divider(
         height: 1,
-        color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        color: context.colors.border,
       );
 }
 
@@ -365,27 +347,24 @@ class _StatItem extends StatelessWidget {
   final IconData icon;
   final String value;
   final String label;
-  final bool isDark;
 
   const _StatItem({
     required this.icon,
     required this.value,
     required this.label,
-    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    return Expanded(
+return Expanded(
       child: Column(
         children: [
-          Icon(icon, size: 22, color: primary),
+          Icon(icon, size: 22, color: context.colors.primary),
           const SizedBox(height: AppSpacing.xs),
           Text(value,
-              style: AppTextStyles.h4(isDark: isDark)),
+              style: context.ts.h4),
           Text(label,
-              style: AppTextStyles.labelSmall(isDark: isDark),
+              style: context.ts.labelSmall,
               textAlign: TextAlign.center),
         ],
       ),
@@ -398,6 +377,6 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 1,
         height: 48,
-        color: context.isDarkMode ? AppColors.borderDark : AppColors.borderLight,
+        color: context.colors.border,
       );
 }

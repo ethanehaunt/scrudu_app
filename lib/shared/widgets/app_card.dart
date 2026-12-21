@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;
@@ -22,14 +21,13 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final bg = backgroundColor ?? AppColors.getSurface(isDark);
+    final bg = backgroundColor ?? context.colors.surface;
 
     return Material(
       color: bg,
       borderRadius: AppRadius.cardRadius,
-      shadowColor: isDark ? Colors.black54 : Colors.black12,
       elevation: 2,
+      shadowColor: context.colors.overlay10,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadius.cardRadius,
@@ -39,7 +37,7 @@ class AppCard extends StatelessWidget {
           padding: padding ?? const EdgeInsets.all(AppSpacing.cardPadding),
           decoration: BoxDecoration(
             borderRadius: AppRadius.cardRadius,
-            border: Border.all(color: AppColors.getBorder(isDark)),
+            border: Border.all(color: context.colors.border),
           ),
           child: child,
         ),

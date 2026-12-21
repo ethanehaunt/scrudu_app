@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../app/router/app_router.dart';
@@ -108,14 +107,13 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final examId = _examIdFromAttempt(widget.attemptId);
     final exam = exams.where((e) => e.id == examId).firstOrNull;
 
     if (exam == null) {
       return Scaffold(
-        body: Center(child: Text('Exam not found', style: AppTextStyles.bodyLarge(isDark: isDark))),
+        body: Center(child: Text('Exam not found', style: context.ts.bodyLarge)),
       );
     }
 
@@ -139,7 +137,7 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
     final questions = _shuffledQuestions!;
     if (questions.isEmpty) {
       return Scaffold(
-        body: Center(child: Text('No questions found', style: AppTextStyles.bodyLarge(isDark: isDark))),
+        body: Center(child: Text('No questions found', style: context.ts.bodyLarge)),
       );
     }
 
@@ -150,21 +148,16 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
     final isLastQuestion = _currentIndex == questions.length - 1;
     final isTimeLow = _remainingSeconds < 120; // < 2 minutes
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final leave = await _confirmExit(context, isDark);
+        final leave = await _confirmExit(context);
         if (leave && context.mounted) _submit();
       },
       child: Scaffold(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         body: SafeArea(
           child: Column(
             children: [
@@ -174,7 +167,7 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                   horizontal: AppSpacing.screenPadding,
                   vertical: AppSpacing.md,
                 ),
-                color: surfaceColor,
+                color: context.colors.surface,
                 child: Row(
                   children: [
                     // Exam title (truncated)
@@ -184,14 +177,14 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                         children: [
                           Text(
                             exam.title,
-                            style: AppTextStyles.labelMedium(isDark: isDark),
+                            style: context.ts.labelMedium,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             '$answeredCount/${questions.length} answered',
-                            style: AppTextStyles.labelSmall(isDark: isDark)
-                                .copyWith(color: textSecondary),
+                            style: context.ts.labelSmall
+                                .copyWith(color: context.colors.textSecondary),
                           ),
                         ],
                       ),
@@ -203,15 +196,15 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                         Icon(
                           Icons.timer_outlined,
                           size: 16,
-                          color: isTimeLow ? AppColors.errorLight : primaryColor,
+                          color: isTimeLow ? context.colors.error : context.colors.primary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           _remainingSeconds >= 0
                               ? _formatTime(_remainingSeconds)
                               : '00:00',
-                          style: AppTextStyles.labelMedium(isDark: isDark).copyWith(
-                            color: isTimeLow ? AppColors.errorLight : primaryColor,
+                          style: context.ts.labelMedium.copyWith(
+                            color: isTimeLow ? context.colors.error : context.colors.primary,
                             fontWeight: FontWeight.w700,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
@@ -225,8 +218,8 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
               // ── Progress bar ─────────────────────────────────────────────
               LinearProgressIndicator(
                 value: (_currentIndex + 1) / questions.length,
-                backgroundColor: borderColor,
-                valueColor: AlwaysStoppedAnimation(primaryColor),
+                backgroundColor: context.colors.border,
+                valueColor: AlwaysStoppedAnimation(context.colors.primary),
                 minHeight: 3,
               ),
 
@@ -244,7 +237,7 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                       child: Icon(
                         Icons.chevron_left,
                         size: 24,
-                        color: _currentIndex > 0 ? primaryColor : borderColor,
+                        color: _currentIndex > 0 ? context.colors.primary : context.colors.border,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -267,28 +260,28 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                                 height: 34,
                                 decoration: BoxDecoration(
                                   color: isCurrent
-                                      ? primaryColor
+                                      ? context.colors.primary
                                       : isAnswered
-                                          ? primaryColor.withValues(alpha: 0.12)
-                                          : AppColors.surfaceLight,
+                                          ? context.colors.primary.withValues(alpha: 0.12)
+                                          : context.colors.surface,
                                   borderRadius: AppRadius.smRadius,
                                   border: Border.all(
                                     color: isCurrent
-                                        ? primaryColor
+                                        ? context.colors.primary
                                         : isBookmarked
-                                            ? Colors.amber
-                                            : borderColor,
+                                            ? context.colors.bookmark
+                                            : context.colors.border,
                                     width: isCurrent || isBookmarked ? 2 : 1,
                                   ),
                                 ),
                                 child: Center(
                                   child: Text(
                                     '${i + 1}',
-                                    style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
+                                    style: context.ts.labelSmall.copyWith(
                                       color: isCurrent
-                                          ? AppColors.textInverseLight
+                                          ? context.colors.onPrimary
                                           : isAnswered
-                                              ? primaryColor
+                                              ? context.colors.primary
                                               : null,
                                       fontWeight: isCurrent
                                           ? FontWeight.w700
@@ -312,8 +305,8 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                         Icons.chevron_right,
                         size: 24,
                         color: _currentIndex < questions.length - 1
-                            ? primaryColor
-                            : borderColor,
+                            ? context.colors.primary
+                            : context.colors.border,
                       ),
                     ),
                   ],
@@ -338,13 +331,13 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                               vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
-                              color: primaryColor,
+                              color: context.colors.primary,
                               borderRadius: AppRadius.smRadius,
                             ),
                             child: Text(
                               'Q${_currentIndex + 1}',
-                              style: AppTextStyles.labelMedium(isDark: false).copyWith(
-                                color: AppColors.textInverseLight,
+                              style: context.ts.labelMedium.copyWith(
+                                color: context.colors.onPrimary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -354,8 +347,8 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                           // Marks on the right
                           Text(
                             '${currentQ.marks} mark${currentQ.marks == 1 ? '' : 's'}',
-                            style: AppTextStyles.labelMedium(isDark: isDark).copyWith(
-                              color: textSecondary,
+                            style: context.ts.labelMedium.copyWith(
+                              color: context.colors.textSecondary,
                               fontSize: 13,
                             ),
                           ),
@@ -371,8 +364,8 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                                   : Icons.bookmark_border,
                               size: 22,
                               color: bookmarked.contains(_currentIndex)
-                                  ? Colors.amber
-                                  : textSecondary,
+                                  ? context.colors.bookmark
+                                  : context.colors.textSecondary,
                             ),
                           ),
                         ],
@@ -382,7 +375,7 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                       // Question text directly below Q number
                       Text(
                         currentQ.text,
-                        style: AppTextStyles.bodyLarge(isDark: isDark).copyWith(
+                        style: context.ts.bodyLarge.copyWith(
                           fontWeight: FontWeight.w500,
                           height: 1.5,
                         ),
@@ -405,7 +398,6 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                           label: optionLabel,
                           text: option.text,
                           isSelected: isSelected,
-                          isDark: isDark,
                           onTap: () {
                             final newVal = isSelected ? null : option.id;
                             setState(() => _answers[currentQ.id] = newVal);
@@ -428,8 +420,8 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                   AppSpacing.md + MediaQuery.of(context).padding.bottom,
                 ),
                 decoration: BoxDecoration(
-                  color: surfaceColor,
-                  border: Border(top: BorderSide(color: borderColor)),
+                  color: context.colors.surface,
+                  border: Border(top: BorderSide(color: context.colors.border)),
                 ),
                 child: Row(
                   children: [
@@ -438,8 +430,8 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                       OutlinedButton(
                         onPressed: () => setState(() => _currentIndex--),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: primaryColor,
-                          side: BorderSide(color: borderColor),
+                          foregroundColor: context.colors.primary,
+                          side: BorderSide(color: context.colors.border),
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.lg,
                             vertical: AppSpacing.md,
@@ -454,21 +446,21 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
                       ElevatedButton(
                         onPressed: _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.successLight,
-                          foregroundColor: AppColors.textInverseLight,
+                          backgroundColor: context.colors.success,
+                          foregroundColor: context.colors.onPrimary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.xxl,
                             vertical: AppSpacing.md,
                           ),
                         ),
-                        child: Text('Submit', style: AppTextStyles.button()),
+                        child: Text('Submit', style: context.ts.button),
                       )
                     else
                       ElevatedButton(
                         onPressed: () => setState(() => _currentIndex++),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          foregroundColor: AppColors.textInverseLight,
+                          backgroundColor: context.colors.primary,
+                          foregroundColor: context.colors.onPrimary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.xl,
                             vertical: AppSpacing.md,
@@ -486,14 +478,14 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
     );
   }
 
-  Future<bool> _confirmExit(BuildContext context, bool isDark) async {
+  Future<bool> _confirmExit(BuildContext context) async {
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text('Leave exam?', style: AppTextStyles.h4(isDark: isDark)),
+            title: Text('Leave exam?', style: context.ts.h4),
             content: Text(
               'Your progress will be submitted. Are you sure?',
-              style: AppTextStyles.bodyMedium(isDark: isDark),
+              style: context.ts.bodyMedium,
             ),
             actions: [
               TextButton(
@@ -503,7 +495,7 @@ class _ExamTakingScreenState extends ConsumerState<ExamTakingScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text('Submit & Exit',
-                    style: TextStyle(color: AppColors.errorLight)),
+                    style: TextStyle(color: context.colors.error)),
               ),
             ],
           ),
@@ -518,23 +510,17 @@ class _OptionTile extends StatelessWidget {
   final String label;
   final String text;
   final bool isSelected;
-  final bool isDark;
   final VoidCallback onTap;
 
   const _OptionTile({
     required this.label,
     required this.text,
     required this.isSelected,
-    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final surface = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -542,10 +528,10 @@ class _OptionTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: AppSpacing.md),
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: isSelected ? primary.withValues(alpha: 0.08) : surface,
+          color: isSelected ? context.colors.primary.withValues(alpha: 0.08) : context.colors.surface,
           borderRadius: AppRadius.mdRadius,
           border: Border.all(
-            color: isSelected ? primary : border,
+            color: isSelected ? context.colors.primary : context.colors.border,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -557,14 +543,14 @@ class _OptionTile extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: isSelected ? primary : border.withValues(alpha: 0.4),
+                color: isSelected ? context.colors.primary : context.colors.border.withValues(alpha: 0.4),
                 shape: BoxShape.circle,
               ),
               child: Center(
                 child: Text(
                   label,
-                  style: AppTextStyles.labelMedium(isDark: isDark).copyWith(
-                    color: isSelected ? AppColors.textInverseLight : null,
+                  style: context.ts.labelMedium.copyWith(
+                    color: isSelected ? context.colors.onPrimary : null,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -574,7 +560,7 @@ class _OptionTile extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: AppTextStyles.bodyMedium(isDark: isDark).copyWith(
+                style: context.ts.bodyMedium.copyWith(
                   fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                 ),
               ),

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/widgets/teacher_bottom_nav.dart';
@@ -36,11 +35,11 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
     super.dispose();
   }
 
-  void _showExportSheet(BuildContext context, ExamModel exam, List<ExamAttemptModel> attempts, Map<String, String> names, bool isDark, Color surfaceColor, Color borderColor, Color primaryColor, Color textSecondary) {
+  void _showExportSheet(BuildContext context, ExamModel exam, List<ExamAttemptModel> attempts, Map<String, String> names, Color surfaceColor, Color borderColor, Color primaryColor, Color textSecondary) {
     int selectedFormat = 0; // 0 = PDF, 1 = CSV
     showModalBottomSheet(
       context: context,
-      backgroundColor: surfaceColor,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => StatefulBuilder(
@@ -53,13 +52,13 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
               Center(
                 child: Container(
                   width: 36, height: 4,
-                  decoration: BoxDecoration(color: borderColor, borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(color: context.colors.border, borderRadius: BorderRadius.circular(2)),
                 ),
               ),
               const SizedBox(height: 12),
-              Text('Export Results', style: AppTextStyles.bodyLarge(isDark: isDark).copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
+              Text('Export Results', style: context.ts.bodyLarge.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 4),
-              Text('Choose a format to download all student results.', style: AppTextStyles.bodySmall(isDark: isDark).copyWith(color: textSecondary)),
+              Text('Choose a format to download all student results.', style: context.ts.bodySmall.copyWith(color: context.colors.textSecondary)),
               const SizedBox(height: 12),
               _FormatOption(
                 label: 'PDF',
@@ -67,9 +66,8 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                 color: const Color(0xFFDC2626),
                 bgColor: const Color(0xFFFEE2E2),
                 selected: selectedFormat == 0,
-                isDark: isDark,
-                borderColor: borderColor,
-                primaryColor: primaryColor,
+                borderColor: context.colors.border,
+                primaryColor: context.colors.primary,
                 onTap: () => setModalState(() => selectedFormat = 0),
               ),
               const SizedBox(height: 8),
@@ -79,9 +77,8 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                 color: const Color(0xFF16A34A),
                 bgColor: const Color(0xFFDCFCE7),
                 selected: selectedFormat == 1,
-                isDark: isDark,
-                borderColor: borderColor,
-                primaryColor: primaryColor,
+                borderColor: context.colors.border,
+                primaryColor: context.colors.primary,
                 onTap: () => setModalState(() => selectedFormat = 1),
               ),
               const SizedBox(height: 14),
@@ -98,7 +95,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
+                    backgroundColor: context.colors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
                   ),
@@ -114,7 +111,6 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final allAttempts = ref.watch(studentAttemptsListProvider);
 
@@ -124,15 +120,6 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
     final names =
         ref.watch(studentNamesForExamProvider(widget.examId)).value ?? {};
 
-    final bgColor =
-        isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor =
-        isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     final threshold = exam?.passThreshold ?? 70;
     final passCount = attempts.where((a) => a.percentage >= threshold).length;
@@ -145,39 +132,36 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
     Widget summaryBar = Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: context.colors.surface,
         borderRadius: AppRadius.lgRadius,
-        border: Border.all(color: borderColor),
+        border: Border.all(color: context.colors.border),
       ),
       child: Row(
         children: [
           _SummaryCol(
-              value: '${attempts.length}', label: 'Total', isDark: isDark),
-          _VDiv(color: borderColor),
+              value: '${attempts.length}', label: 'Total'),
+          _VDiv(color: context.colors.border),
           _SummaryCol(
               value: '$passCount',
               label: 'Passed',
-              color: AppColors.successLight,
-              isDark: isDark),
-          _VDiv(color: borderColor),
+              color: context.colors.success),
+          _VDiv(color: context.colors.border),
           _SummaryCol(
               value: '${attempts.length - passCount}',
               label: 'Failed',
-              color: AppColors.errorLight,
-              isDark: isDark),
-          _VDiv(color: borderColor),
+              color: context.colors.error),
+          _VDiv(color: context.colors.border),
           _SummaryCol(
               value: '${avgScore.toStringAsFixed(0)}%',
-              label: 'Avg',
-              isDark: isDark),
+              label: 'Avg'),
         ],
       ),
     );
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 0,
@@ -186,20 +170,20 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
           icon: Icon(Icons.chevron_left,
               size: 28,
               color:
-                  isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                  context.colors.textPrimary),
           onPressed: () => context.canPop()
               ? context.pop()
               : context.go(AppRoutes.teacherExamDetailsPath(widget.examId)),
         ),
         title: Text(exam?.title ?? 'Results',
-            style: AppTextStyles.h4(isDark: isDark)),
+            style: context.ts.h4),
         centerTitle: false,
         actions: [
           if (exam != null && attempts.isNotEmpty)
             IconButton(
-              icon: Icon(Icons.download_outlined, color: primaryColor),
+              icon: Icon(Icons.download_outlined, color: context.colors.primary),
               tooltip: 'Export results',
-              onPressed: () => _showExportSheet(context, exam, attempts, names, isDark, surfaceColor, borderColor, primaryColor, textSecondary),
+              onPressed: () => _showExportSheet(context, exam, attempts, names, context.colors.surface, context.colors.border, context.colors.primary, context.colors.textSecondary),
             ),
         ],
       ),
@@ -209,13 +193,13 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.people_outline, size: 56, color: textSecondary),
+                  Icon(Icons.people_outline, size: 56, color: context.colors.textSecondary),
                   const SizedBox(height: AppSpacing.lg),
                   Text('No attempts yet',
-                      style: AppTextStyles.h4(isDark: isDark)),
+                      style: context.ts.h4),
                   const SizedBox(height: AppSpacing.sm),
                   Text('Students haven\'t attempted this exam yet.',
-                      style: AppTextStyles.bodyMedium(isDark: isDark)),
+                      style: context.ts.bodyMedium),
                 ],
               ),
             )
@@ -234,15 +218,15 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                 // ── Tab bar ───────────────────────────────────────────────
                 Container(
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     border: Border(
-                        bottom: BorderSide(color: borderColor, width: 1)),
+                        bottom: BorderSide(color: context.colors.border, width: 1)),
                   ),
                   child: TabBar(
                     controller: _tabController,
-                    labelColor: primaryColor,
-                    unselectedLabelColor: textSecondary,
-                    indicatorColor: primaryColor,
+                    labelColor: context.colors.primary,
+                    unselectedLabelColor: context.colors.textSecondary,
+                    indicatorColor: context.colors.primary,
                     indicatorWeight: 2,
                     indicatorSize: TabBarIndicatorSize.tab,
                     labelStyle: const TextStyle(
@@ -267,7 +251,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                             const EdgeInsets.all(AppSpacing.screenPadding),
                         children: [
                           Text('Student Results',
-                              style: AppTextStyles.bodyLarge(isDark: isDark)
+                              style: context.ts.bodyLarge
                                   .copyWith(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 15)),
@@ -299,7 +283,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                             ];
                             final rankColor = rank <= 3
                                 ? rankColors[rank - 1]
-                                : textSecondary;
+                                : context.colors.textSecondary;
 
                             return Padding(
                               padding: const EdgeInsets.only(
@@ -313,9 +297,9 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                   padding:
                                       const EdgeInsets.all(AppSpacing.lg),
                                   decoration: BoxDecoration(
-                                    color: surfaceColor,
+                                    color: context.colors.surface,
                                     borderRadius: AppRadius.mdRadius,
-                                    border: Border.all(color: borderColor),
+                                    border: Border.all(color: context.colors.border),
                                   ),
                                   child: Row(
                                     children: [
@@ -335,7 +319,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                         width: 38,
                                         height: 38,
                                         decoration: BoxDecoration(
-                                          color: primaryColor.withValues(
+                                          color: context.colors.primary.withValues(
                                               alpha: 0.12),
                                           shape: BoxShape.circle,
                                         ),
@@ -344,7 +328,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                               style: TextStyle(
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w700,
-                                                  color: primaryColor)),
+                                                  color: context.colors.primary)),
                                         ),
                                       ),
                                       const SizedBox(width: AppSpacing.md),
@@ -354,8 +338,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(studentName,
-                                                style: AppTextStyles.bodyMedium(
-                                                        isDark: isDark)
+                                                style: context.ts.bodyMedium
                                                     .copyWith(
                                                         fontWeight:
                                                             FontWeight.w600),
@@ -369,10 +352,9 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                                       .format(
                                                           attempt.submittedAt!)
                                                   : '${attempt.answers.length} attempted',
-                                              style: AppTextStyles.labelSmall(
-                                                      isDark: isDark)
+                                              style: context.ts.labelSmall
                                                   .copyWith(
-                                                      color: textSecondary,
+                                                      color: context.colors.textSecondary,
                                                       fontSize: 10),
                                             ),
                                           ],
@@ -384,23 +366,23 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                           _StatTile(
                                               count: correctCount,
                                               label: 'Correct',
-                                              color: AppColors.successLight),
+                                              color: context.colors.success),
                                           const SizedBox(
                                               width: AppSpacing.sm),
                                           _StatTile(
                                               count: wrongCount,
                                               label: 'Wrong',
-                                              color: AppColors.errorLight),
+                                              color: context.colors.error),
                                         ],
                                       ),
                                       const SizedBox(width: AppSpacing.md),
                                       Text(
                                         '${attempt.percentage.toStringAsFixed(0)}%',
-                                        style: AppTextStyles.h4(isDark: isDark)
+                                        style: context.ts.h4
                                             .copyWith(
                                                 color: passed
-                                                    ? AppColors.successLight
-                                                    : AppColors.errorLight),
+                                                    ? context.colors.success
+                                                    : context.colors.error),
                                       ),
                                     ],
                                   ),
@@ -415,8 +397,7 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                       exam == null || exam.questions.isEmpty
                           ? Center(
                               child: Text('No question data available.',
-                                  style: AppTextStyles.bodyMedium(
-                                      isDark: isDark)),
+                                  style: context.ts.bodyMedium),
                             )
                           : ListView(
                               padding: const EdgeInsets.all(
@@ -444,10 +425,10 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                     : correctCount / attempts.length * 100;
 
                                 final barColor = pct >= 70
-                                    ? AppColors.successLight
+                                    ? context.colors.success
                                     : pct >= 40
-                                        ? AppColors.warningLight
-                                        : AppColors.errorLight;
+                                        ? context.colors.warning
+                                        : context.colors.error;
 
                                 return Padding(
                                   padding: const EdgeInsets.only(
@@ -455,10 +436,10 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                   child: Container(
                                     padding: const EdgeInsets.all(AppSpacing.md),
                                     decoration: BoxDecoration(
-                                      color: surfaceColor,
+                                      color: context.colors.surface,
                                       borderRadius: AppRadius.mdRadius,
                                       border:
-                                          Border.all(color: borderColor),
+                                          Border.all(color: context.colors.border),
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
@@ -471,15 +452,14 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w700,
-                                                  color: primaryColor),
+                                                  color: context.colors.primary),
                                             ),
                                             const SizedBox(
                                                 width: AppSpacing.sm),
                                             Expanded(
                                               child: Text(
                                                 question.text,
-                                                style: AppTextStyles.bodySmall(
-                                                    isDark: isDark),
+                                                style: context.ts.bodySmall,
                                                 maxLines: 2,
                                                 overflow:
                                                     TextOverflow.ellipsis,
@@ -515,9 +495,9 @@ class _ExamResultsListScreenState extends ConsumerState<ExamResultsListScreen>
                                           '$correctCount of ${attempts.length} correct'
                                           '${totalAnswered < attempts.length ? ' ($totalAnswered answered)' : ''}',
                                           style:
-                                              AppTextStyles.labelSmall(isDark: isDark)
+                                              context.ts.labelSmall
                                                   .copyWith(
-                                                      color: textSecondary),
+                                                      color: context.colors.textSecondary),
                                         ),
                                       ],
                                     ),
@@ -538,12 +518,10 @@ class _SummaryCol extends StatelessWidget {
   final String value;
   final String label;
   final Color? color;
-  final bool isDark;
 
   const _SummaryCol(
       {required this.value,
       required this.label,
-      required this.isDark,
       this.color});
 
   @override
@@ -552,9 +530,9 @@ class _SummaryCol extends StatelessWidget {
           children: [
             Text(value,
                 style:
-                    AppTextStyles.h4(isDark: isDark).copyWith(color: color)),
+                    context.ts.h4.copyWith(color: color)),
             Text(label,
-                style: AppTextStyles.labelSmall(isDark: isDark),
+                style: context.ts.labelSmall,
                 textAlign: TextAlign.center),
           ],
         ),
@@ -597,7 +575,6 @@ class _FormatOption extends StatelessWidget {
   final Color color;
   final Color bgColor;
   final bool selected;
-  final bool isDark;
   final Color borderColor;
   final Color primaryColor;
   final VoidCallback onTap;
@@ -608,7 +585,6 @@ class _FormatOption extends StatelessWidget {
     required this.color,
     required this.bgColor,
     required this.selected,
-    required this.isDark,
     required this.borderColor,
     required this.primaryColor,
     required this.onTap,
@@ -622,16 +598,16 @@ class _FormatOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? primaryColor : borderColor,
+              color: selected ? primaryColor : context.colors.border,
               width: 1.5,
             ),
-            color: selected ? primaryColor.withValues(alpha: 0.06) : Colors.transparent,
+            color: selected ? context.colors.primary.withValues(alpha: 0.06) : Colors.transparent,
           ),
           child: Row(
             children: [
               Container(
                 width: 38, height: 38,
-                decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(7)),
+                decoration: BoxDecoration(color: context.colors.background, borderRadius: BorderRadius.circular(7)),
                 child: Center(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color))),
               ),
               const SizedBox(width: 12),
@@ -639,16 +615,16 @@ class _FormatOption extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: AppTextStyles.bodyMedium(isDark: isDark).copyWith(fontWeight: FontWeight.w600)),
-                    Text(desc, style: AppTextStyles.labelSmall(isDark: isDark)),
+                    Text(label, style: context.ts.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                    Text(desc, style: context.ts.labelSmall),
                   ],
                 ),
               ),
               Container(
                 width: 18, height: 18,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: primaryColor, width: 2)),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: context.colors.primary, width: 2)),
                 child: selected
-                    ? Center(child: Container(width: 9, height: 9, decoration: BoxDecoration(shape: BoxShape.circle, color: primaryColor)))
+                    ? Center(child: Container(width: 9, height: 9, decoration: BoxDecoration(shape: BoxShape.circle, color: context.colors.primary)))
                     : null,
               ),
             ],

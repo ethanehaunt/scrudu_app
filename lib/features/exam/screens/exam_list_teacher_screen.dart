@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/widgets/teacher_bottom_nav.dart';
@@ -24,24 +23,20 @@ class _ExamListTeacherScreenState extends ConsumerState<ExamListTeacherScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final examsAsync = ref.watch(examsProvider);
     final isLoading = examsAsync.isLoading;
     final teacherExams = ref.watch(teacherExamsProvider);
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     final filtered = _filter == 'all'
         ? teacherExams
         : teacherExams.where((e) => e.status.name == _filter).toList();
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.go(AppRoutes.createExamStep1),
-        backgroundColor: primaryColor,
-        foregroundColor: AppColors.textInverseLight,
+        backgroundColor: context.colors.primary,
+        foregroundColor: context.colors.onPrimary,
         child: const Icon(Icons.add),
       ),
       body: SafeArea(
@@ -56,7 +51,7 @@ class _ExamListTeacherScreenState extends ConsumerState<ExamListTeacherScreen> {
                 AppSpacing.screenPadding,
                 AppSpacing.md,
               ),
-              child: Text('My Exams', style: AppTextStyles.h2(isDark: isDark)),
+              child: Text('My Exams', style: context.ts.h2),
             ),
 
             // ── Filter chips ─────────────────────────────────────────────
@@ -67,21 +62,17 @@ class _ExamListTeacherScreenState extends ConsumerState<ExamListTeacherScreen> {
               child: Row(
                 children: [
                   _FilterChip(label: 'All', value: 'all', current: _filter,
-                      primaryColor: primaryColor, isDark: isDark,
                       onTap: () => setState(() => _filter = 'all')),
                   const SizedBox(width: AppSpacing.sm),
                   _FilterChip(label: 'Published', value: 'published',
-                      current: _filter, primaryColor: primaryColor,
-                      isDark: isDark,
+                      current: _filter,
                       onTap: () => setState(() => _filter = 'published')),
                   const SizedBox(width: AppSpacing.sm),
                   _FilterChip(label: 'Draft', value: 'draft', current: _filter,
-                      primaryColor: primaryColor, isDark: isDark,
                       onTap: () => setState(() => _filter = 'draft')),
                   const SizedBox(width: AppSpacing.sm),
                   _FilterChip(label: 'Closed', value: 'closed',
-                      current: _filter, primaryColor: primaryColor,
-                      isDark: isDark,
+                      current: _filter,
                       onTap: () => setState(() => _filter = 'closed')),
                 ],
               ),
@@ -104,13 +95,13 @@ class _ExamListTeacherScreenState extends ConsumerState<ExamListTeacherScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.assignment_outlined,
-                              size: 56, color: textSecondary),
+                              size: 56, color: context.colors.textSecondary),
                           const SizedBox(height: AppSpacing.lg),
                           Text('No exams found',
-                              style: AppTextStyles.h4(isDark: isDark)),
+                              style: context.ts.h4),
                           const SizedBox(height: AppSpacing.sm),
                           Text('Try a different filter or create a new exam.',
-                              style: AppTextStyles.bodyMedium(isDark: isDark)),
+                              style: context.ts.bodyMedium),
                         ],
                       ),
                     )
@@ -126,7 +117,6 @@ class _ExamListTeacherScreenState extends ConsumerState<ExamListTeacherScreen> {
                         final exam = filtered[i];
                         return _ExamCard(
                           exam: exam,
-                          isDark: isDark,
                           onTap: () => context.go(
                               AppRoutes.teacherExamDetailsPath(exam.id)),
                         );
@@ -149,49 +139,42 @@ class _FilterChip extends StatelessWidget {
   final String label;
   final String value;
   final String current;
-  final Color primaryColor;
-  final bool isDark;
   final VoidCallback onTap;
 
   const _FilterChip({
     required this.label,
     required this.value,
     required this.current,
-    required this.primaryColor,
-    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final selected = value == current;
-    final surface = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    return GestureDetector(
+return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: AppDurations.fast,
         padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md, vertical: 7),
         decoration: BoxDecoration(
-          color: surface,
+          color: context.colors.surface,
           borderRadius: AppRadius.fullRadius,
           border: Border.all(
-              color: selected ? primaryColor : border,
+              color: selected ? context.colors.primary : context.colors.border,
               width: selected ? 1.5 : 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              Icon(Icons.check, size: 12, color: primaryColor),
+              Icon(Icons.check, size: 12, color: context.colors.primary),
               const SizedBox(width: 4),
             ],
             Text(
               label,
-              style: AppTextStyles.labelSmall(isDark: isDark).copyWith(
-                color: selected ? primaryColor : textSecondary,
+              style: context.ts.labelSmall.copyWith(
+                color: selected ? context.colors.primary : context.colors.textSecondary,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
@@ -213,22 +196,18 @@ const _months = [
 
 class _ExamCard extends StatelessWidget {
   final ExamModel exam;
-  final bool isDark;
   final VoidCallback onTap;
 
   const _ExamCard({
     required this.exam,
-    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return Material(
-      color: surface,
+      color: context.colors.surface,
       borderRadius: AppRadius.mdRadius,
       child: InkWell(
         onTap: onTap,
@@ -237,7 +216,7 @@ class _ExamCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             borderRadius: AppRadius.mdRadius,
-            border: Border.all(color: border),
+            border: Border.all(color: context.colors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,7 +225,7 @@ class _ExamCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(exam.title,
-                        style: AppTextStyles.bodyLarge(isDark: isDark)
+                        style: context.ts.bodyLarge
                             .copyWith(fontWeight: FontWeight.w600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
@@ -257,22 +236,21 @@ class _ExamCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(exam.description,
-                  style: AppTextStyles.bodySmall(isDark: isDark),
+                  style: context.ts.bodySmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis),
               const SizedBox(height: AppSpacing.lg),
               Row(
                 children: [
                   _Meta(icon: Icons.help_outline,
-                      label: '${exam.questionCount}q', isDark: isDark),
+                      label: '${exam.questionCount}q'),
                   const SizedBox(width: AppSpacing.md),
                   _Meta(icon: Icons.timer_outlined,
-                      label: '${exam.durationMinutes}m', isDark: isDark),
+                      label: '${exam.durationMinutes}m'),
                   const SizedBox(width: AppSpacing.md),
                   _Meta(
                     icon: Icons.calendar_today_outlined,
                     label: _formatDate(exam.createdAt),
-                    isDark: isDark,
                   ),
                 ],
               ),
@@ -287,19 +265,17 @@ class _ExamCard extends StatelessWidget {
 class _Meta extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isDark;
 
-  const _Meta({required this.icon, required this.label, required this.isDark});
+  const _Meta({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    final color = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    return Row(
+return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: color),
+        Icon(icon, size: 13, color: context.colors.textSecondary),
         const SizedBox(width: 3),
-        Text(label, style: AppTextStyles.labelSmall(isDark: isDark).copyWith(color: color)),
+        Text(label, style: context.ts.labelSmall.copyWith(color: context.colors.textSecondary)),
       ],
     );
   }

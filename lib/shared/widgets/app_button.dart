@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, text }
 enum AppButtonSize { small, medium, large }
@@ -41,7 +40,6 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final isDisabled = onPressed == null || isLoading;
 
     Widget child = isLoading
@@ -51,8 +49,8 @@ class AppButton extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: variant == AppButtonVariant.primary
-                  ? AppColors.textInverseLight
-                  : (isDark ? AppColors.primaryDark : AppColors.primaryLight),
+                  ? context.colors.onPrimary
+                  : context.colors.primary,
             ),
           )
         : Row(
@@ -78,8 +76,8 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => ElevatedButton(
           onPressed: isDisabled ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-            foregroundColor: AppColors.textInverseLight,
+            backgroundColor: context.colors.primary,
+            foregroundColor: context.colors.onPrimary,
             minimumSize: Size(fullWidth ? double.infinity : 0, _height),
             padding: _padding,
             shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
@@ -90,8 +88,8 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.secondary => ElevatedButton(
           onPressed: isDisabled ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: isDark ? AppColors.secondaryDark : AppColors.secondaryLight,
-            foregroundColor: AppColors.textInverseLight,
+            backgroundColor: context.colors.secondary,
+            foregroundColor: context.colors.onPrimary,
             minimumSize: Size(fullWidth ? double.infinity : 0, _height),
             padding: _padding,
             shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
@@ -102,8 +100,8 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.outlined => OutlinedButton(
           onPressed: isDisabled ? null : onPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-            side: BorderSide(color: isDark ? AppColors.primaryDark : AppColors.primaryLight),
+            foregroundColor: context.colors.primary,
+            side: BorderSide(color: context.colors.primary),
             minimumSize: Size(fullWidth ? double.infinity : 0, _height),
             padding: _padding,
             shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
@@ -113,7 +111,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.text => TextButton(
           onPressed: isDisabled ? null : onPressed,
           style: TextButton.styleFrom(
-            foregroundColor: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+            foregroundColor: context.colors.primary,
             minimumSize: Size(fullWidth ? double.infinity : 0, _height),
             padding: _padding,
             shape: RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),

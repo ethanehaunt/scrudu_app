@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../shared/models/profile_model.dart';
 import '../../../app/router/app_router.dart';
 import '../providers/auth_providers.dart';
@@ -57,13 +56,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   String get _strengthLabel =>
       ['Weak', 'Fair', 'Good', 'Strong', 'Very Strong'][_passwordStrength];
 
-  Color _strengthColor(bool isDark) {
+  Color _strengthColor() {
     final colors = [
-      isDark ? AppColors.errorDark : AppColors.errorLight,
-      isDark ? AppColors.warningDark : AppColors.warningLight,
-      isDark ? AppColors.warningDark : AppColors.warningLight,
-      isDark ? AppColors.successDark : AppColors.successLight,
-      isDark ? AppColors.successDark : AppColors.successLight,
+      context.colors.error,
+      context.colors.warning,
+      context.colors.warning,
+      context.colors.success,
+      context.colors.success,
     ];
     return colors[_passwordStrength];
   }
@@ -88,7 +87,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final authState = ref.watch(authProvider);
 
     // Show error/success as snackbar
@@ -96,7 +94,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(next.error!),
-          backgroundColor: isDark ? AppColors.errorDark : AppColors.errorLight,
+          backgroundColor: context.colors.error,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
         ));
@@ -104,21 +102,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       if (next.successMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(next.successMessage!),
-          backgroundColor: isDark ? AppColors.successDark : AppColors.successLight,
+          backgroundColor: context.colors.success,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 5),
         ));
       }
     });
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -131,11 +124,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   const SizedBox(height: AppSpacing.xxl),
 
                   Text('Create account',
-                      style: AppTextStyles.h2(isDark: isDark),
+                      style: context.ts.h2,
                       textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.xs),
                   Text('Join Scrúdú today',
-                      style: AppTextStyles.bodyMedium(isDark: isDark),
+                      style: context.ts.bodyMedium,
                       textAlign: TextAlign.center),
                   const SizedBox(height: AppSpacing.xxxl),
 
@@ -148,12 +141,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         // Name
                         TextFormField(
                           controller: _nameCtrl,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           decoration: InputDecoration(
                             labelText: 'Full Name',
                             hintText: 'Your name',
                             prefixIcon: Icon(Icons.person_outline,
-                                color: textSecondary),
+                                color: context.colors.textSecondary),
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
@@ -171,12 +164,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         TextFormField(
                           controller: _emailCtrl,
                           keyboardType: TextInputType.emailAddress,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           decoration: InputDecoration(
                             labelText: 'Email',
                             hintText: 'you@example.com',
                             prefixIcon: Icon(Icons.email_outlined,
-                                color: textSecondary),
+                                color: context.colors.textSecondary),
                           ),
                           validator: (v) {
                             if (v == null || v.isEmpty) {
@@ -194,23 +187,23 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               horizontal: AppSpacing.md,
                               vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
-                            color: primaryColor.withValues(alpha: 0.08),
+                            color: context.colors.primary.withValues(alpha: 0.08),
                             borderRadius: AppRadius.smRadius,
                             border: Border.all(
-                                color: primaryColor.withValues(alpha: 0.3)),
+                                color: context.colors.primary.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             children: [
                               Icon(Icons.mark_email_unread_outlined,
-                                  size: 16, color: primaryColor),
+                                  size: 16, color: context.colors.primary),
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: Text(
                                   'We\'ll send a verification code to this email',
                                   style:
-                                      AppTextStyles.labelSmall(isDark: isDark)
+                                      context.ts.labelSmall
                                           .copyWith(
-                                              color: primaryColor,
+                                              color: context.colors.primary,
                                               fontWeight: FontWeight.w600),
                                 ),
                               ),
@@ -222,13 +215,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         // Organisation join code
                         TextFormField(
                           controller: _joinCodeCtrl,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           textCapitalization: TextCapitalization.characters,
                           decoration: InputDecoration(
                             labelText: 'Organisation Code',
                             hintText: 'e.g. SCH01',
                             prefixIcon: Icon(Icons.domain_outlined,
-                                color: textSecondary),
+                                color: context.colors.textSecondary),
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
@@ -243,20 +236,20 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         TextFormField(
                           controller: _passwordCtrl,
                           obscureText: _obscurePassword,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             hintText: '••••••••',
                             prefixIcon: Icon(Icons.lock_outline_rounded,
-                                color: textSecondary),
+                                color: context.colors.textSecondary),
                             suffixIcon: IconButton(
                               tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                               icon: Icon(
                                 _obscurePassword
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined,
-                                color: AppColors.getTextSecondary(isDark),
+                                color: context.colors.textSecondary,
                               ),
                               onPressed: () => setState(
                                   () => _obscurePassword = !_obscurePassword),
@@ -287,8 +280,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                     height: 4,
                                     decoration: BoxDecoration(
                                       color: i < _passwordStrength
-                                          ? _strengthColor(isDark)
-                                          : borderColor,
+                                          ? _strengthColor()
+                                          : context.colors.border,
                                       borderRadius: AppRadius.fullRadius,
                                     ),
                                   ),
@@ -297,9 +290,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               const SizedBox(width: AppSpacing.sm),
                               Text(
                                 _strengthLabel,
-                                style: AppTextStyles.labelSmall(isDark: isDark)
+                                style: context.ts.labelSmall
                                     .copyWith(
-                                        color: _strengthColor(isDark)),
+                                        color: _strengthColor()),
                               ),
                             ],
                           ),
@@ -310,19 +303,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         TextFormField(
                           controller: _confirmCtrl,
                           obscureText: _obscureConfirm,
-                          style: AppTextStyles.bodyLarge(isDark: isDark),
+                          style: context.ts.bodyLarge,
                           decoration: InputDecoration(
                             labelText: 'Confirm Password',
                             hintText: '••••••••',
                             prefixIcon: Icon(Icons.lock_outline_rounded,
-                                color: textSecondary),
+                                color: context.colors.textSecondary),
                             suffixIcon: IconButton(
                               tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                               icon: Icon(
                                 _obscureConfirm
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined,
-                                color: AppColors.getTextSecondary(isDark),
+                                color: context.colors.textSecondary,
                               ),
                               onPressed: () => setState(
                                   () => _obscureConfirm = !_obscureConfirm),
@@ -347,19 +340,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               value: _agreedToTerms,
                               onChanged: (v) =>
                                   setState(() => _agreedToTerms = v ?? false),
-                              activeColor: primaryColor,
+                              activeColor: context.colors.primary,
                             ),
                             Expanded(
                               child: Text.rich(
                                 TextSpan(
                                   text: 'I agree to the ',
                                   style:
-                                      AppTextStyles.bodySmall(isDark: isDark),
+                                      context.ts.bodySmall,
                                   children: [
                                     TextSpan(
                                       text: 'Terms & Conditions',
                                       style: TextStyle(
-                                        color: primaryColor,
+                                        color: context.colors.primary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -386,7 +379,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                         color: Colors.white),
                                   )
                                 : Text('Create Account',
-                                    style: AppTextStyles.button()),
+                                    style: context.ts.button),
                           ),
                         ),
                       ],
@@ -398,14 +391,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text('Already have an account? ',
-                          style: AppTextStyles.bodyMedium(isDark: isDark)),
+                          style: context.ts.bodyMedium),
                       GestureDetector(
                         onTap: () => context.go(AppRoutes.login),
                         child: Text(
                           'Sign in',
-                          style: AppTextStyles.bodyMedium(isDark: isDark)
+                          style: context.ts.bodyMedium
                               .copyWith(
-                            color: primaryColor,
+                            color: context.colors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

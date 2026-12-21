@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
-import '../../core/extensions/context_extensions.dart';
 
 enum ExamStatus { draft, published, closed }
 
@@ -11,22 +10,20 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-
     final (bg, text, label) = switch (status) {
       ExamStatus.draft => (
-          isDark ? AppColors.draftDark : AppColors.draftLight,
-          isDark ? AppColors.draftTextDark : AppColors.draftTextLight,
+          context.colors.statusDraftBg,
+          context.colors.statusDraftText,
           'Draft',
         ),
       ExamStatus.published => (
-          isDark ? const Color(0xFF1E3A5F) : const Color(0xFFDBEAFE),
-          isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
+          context.colors.activeBg,
+          context.colors.activeText,
           '● Live',
         ),
       ExamStatus.closed => (
-          isDark ? AppColors.closedDark : AppColors.closedLight,
-          isDark ? AppColors.closedTextDark : AppColors.closedTextLight,
+          context.colors.statusClosedBg,
+          context.colors.statusClosedText,
           'Closed',
         ),
     };
@@ -42,7 +39,7 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.labelSmall(isDark: isDark).copyWith(color: text),
+        style: context.ts.labelSmall.copyWith(color: text),
       ),
     );
   }

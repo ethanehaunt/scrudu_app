@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../shared/widgets/admin_bottom_nav.dart';
 import '../../../app/router/app_router.dart';
@@ -12,37 +11,31 @@ class AdminOrgScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
     final orgAsync = ref.watch(orgProvider);
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: AppSpacing.screenPadding,
         automaticallyImplyLeading: false,
-        title: Text('Organisation', style: AppTextStyles.h4(isDark: isDark)),
+        title: Text('Organisation', style: context.ts.h4),
       ),
       bottomNavigationBar: AdminBottomNav(currentRoute: AppRoutes.adminOrg),
       body: orgAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Text('Failed to load: $e',
-              style: AppTextStyles.bodyMedium(isDark: isDark)),
+              style: context.ts.bodyMedium),
         ),
         data: (org) {
           if (org == null) {
             return Center(
               child: Text('No organisation found.',
-                  style: AppTextStyles.bodyMedium(isDark: isDark)),
+                  style: context.ts.bodyMedium),
             );
           }
           return ListView(
@@ -52,9 +45,9 @@ class AdminOrgScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  color: surfaceColor,
+                  color: context.colors.surface,
                   borderRadius: AppRadius.lgRadius,
-                  border: Border.all(color: borderColor),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,11 +58,11 @@ class AdminOrgScreen extends ConsumerWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: primaryColor.withValues(alpha: 0.1),
+                            color: context.colors.primary.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(Icons.domain_outlined,
-                              color: primaryColor, size: 22),
+                              color: context.colors.primary, size: 22),
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
@@ -77,19 +70,19 @@ class AdminOrgScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(org.name,
-                                  style: AppTextStyles.h4(isDark: isDark)),
+                                  style: context.ts.h4),
                               Text('Organisation',
-                                  style: AppTextStyles.labelSmall(isDark: isDark)
-                                      .copyWith(color: textSecondary)),
+                                  style: context.ts.labelSmall
+                                      .copyWith(color: context.colors.textSecondary)),
                             ],
                           ),
                         ),
                         IconButton(
                           icon: Icon(Icons.edit_outlined,
-                              size: 18, color: primaryColor),
+                              size: 18, color: context.colors.primary),
                           tooltip: 'Rename',
                           onPressed: () =>
-                              _showRenameSheet(context, ref, isDark, org.name),
+                              _showRenameSheet(context, ref, org.name),
                         ),
                       ],
                     ),
@@ -100,29 +93,29 @@ class AdminOrgScreen extends ConsumerWidget {
 
               // ── Join Code card ────────────────────────────────────────
               Text('Student Join Code',
-                  style: AppTextStyles.bodyLarge(isDark: isDark)
+                  style: context.ts.bodyLarge
                       .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Share this code with students when they sign up.',
-                style: AppTextStyles.bodySmall(isDark: isDark)
-                    .copyWith(color: textSecondary),
+                style: context.ts.bodySmall
+                    .copyWith(color: context.colors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.md),
               Container(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: surfaceColor,
+                  color: context.colors.surface,
                   borderRadius: AppRadius.lgRadius,
-                  border: Border.all(color: borderColor),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Column(
                   children: [
                     Text(
                       org.joinCode,
-                      style: AppTextStyles.h2(isDark: isDark).copyWith(
+                      style: context.ts.h2.copyWith(
                         letterSpacing: 6,
-                        color: primaryColor,
+                        color: context.colors.primary,
                         fontWeight: FontWeight.w800,
                       ),
                       textAlign: TextAlign.center,
@@ -144,9 +137,9 @@ class AdminOrgScreen extends ConsumerWidget {
                         icon: const Icon(Icons.copy_outlined, size: 16),
                         label: const Text('Copy Code'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: primaryColor,
+                          foregroundColor: context.colors.primary,
                           side: BorderSide(
-                              color: primaryColor.withValues(alpha: 0.4)),
+                              color: context.colors.primary.withValues(alpha: 0.4)),
                           shape: RoundedRectangleBorder(
                               borderRadius: AppRadius.buttonRadius),
                         ),
@@ -161,20 +154,20 @@ class AdminOrgScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.06),
+                  color: context.colors.primary.withValues(alpha: 0.06),
                   borderRadius: AppRadius.mdRadius,
                   border: Border.all(
-                      color: primaryColor.withValues(alpha: 0.2)),
+                      color: context.colors.primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: primaryColor),
+                    Icon(Icons.info_outline, size: 16, color: context.colors.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         'Students enter this code on the signup screen. Teachers are invited directly by you.',
-                        style: AppTextStyles.bodySmall(isDark: isDark)
-                            .copyWith(color: primaryColor),
+                        style: context.ts.bodySmall
+                            .copyWith(color: context.colors.primary),
                       ),
                     ),
                   ],
@@ -188,14 +181,14 @@ class AdminOrgScreen extends ConsumerWidget {
   }
 
   void _showRenameSheet(
-      BuildContext context, WidgetRef ref, bool isDark, String current) {
+      BuildContext context, WidgetRef ref, String current) {
     final ctrl = TextEditingController(text: current);
     final formKey = GlobalKey<FormState>();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor:
-          isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          context.colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) => Padding(
@@ -212,12 +205,12 @@ class AdminOrgScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Rename Organisation',
-                  style: AppTextStyles.h4(isDark: isDark)),
+                  style: context.ts.h4),
               const SizedBox(height: AppSpacing.xl),
               TextFormField(
                 controller: ctrl,
                 autofocus: true,
-                style: AppTextStyles.bodyMedium(isDark: isDark),
+                style: context.ts.bodyMedium,
                 decoration: const InputDecoration(
                     hintText: 'Organisation name'),
                 validator: (v) =>
@@ -244,14 +237,12 @@ class AdminOrgScreen extends ConsumerWidget {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark
-                        ? AppColors.primaryDark
-                        : AppColors.primaryLight,
-                    foregroundColor: AppColors.textInverseLight,
+                    backgroundColor: context.colors.primary,
+                    foregroundColor: context.colors.onPrimary,
                     shape: RoundedRectangleBorder(
                         borderRadius: AppRadius.buttonRadius),
                   ),
-                  child: Text('Save', style: AppTextStyles.button()),
+                  child: Text('Save', style: context.ts.button),
                 ),
               ),
             ],

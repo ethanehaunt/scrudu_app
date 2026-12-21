@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../shared/models/profile_model.dart';
 import '../../../app/router/app_router.dart' show AppRoutes;
@@ -67,11 +66,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Scaffold(
-      backgroundColor: primaryColor,
+      backgroundColor: context.colors.primary,
       body: FadeTransition(
         opacity: _fadeIn,
         child: Center(
@@ -82,20 +79,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.textInverseLight.withValues(alpha: 0.15),
+                  color: context.colors.onPrimary.withValues(alpha: 0.15),
                   borderRadius: AppRadius.xxlRadius,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.school_rounded,
                   size: 48,
-                  color: AppColors.textInverseLight,
+                  color: context.colors.onPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
               Text(
                 'Scrúdú',
-                style: AppTextStyles.h1().copyWith(
-                  color: AppColors.textInverseLight,
+                style: context.ts.h1.copyWith(
+                  color: context.colors.onPrimary,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.5,
                 ),
@@ -103,8 +100,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Online Examination Platform',
-                style: AppTextStyles.bodyMedium().copyWith(
-                  color: AppColors.textInverseLight.withValues(alpha: 0.8),
+                style: context.ts.bodyMedium.copyWith(
+                  color: context.colors.onPrimary.withValues(alpha: 0.8),
                 ),
               ),
               const SizedBox(height: AppSpacing.huge),
@@ -114,7 +111,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
                   valueColor: AlwaysStoppedAnimation(
-                    AppColors.textInverseLight.withValues(alpha: 0.7),
+                    context.colors.onPrimary.withValues(alpha: 0.7),
                   ),
                 ),
               ),

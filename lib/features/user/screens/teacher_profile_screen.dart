@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../features/auth/providers/auth_providers.dart';
@@ -13,16 +12,10 @@ class TeacherProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
     final user = ref.watch(currentUserProvider);
     final teacherExams = ref.watch(teacherExamsProvider);
     final themeMode = ref.watch(themeProvider);
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     final initials = user.name
         .split(' ')
@@ -36,7 +29,7 @@ class TeacherProfileScreen extends ConsumerWidget {
         teacherExams.where((e) => e.status.name == 'draft').length;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -44,7 +37,7 @@ class TeacherProfileScreen extends ConsumerWidget {
             children: [
               // ── Hero ─────────────────────────────────────────────────
               Container(
-                color: surfaceColor,
+                color: context.colors.surface,
                 padding: const EdgeInsets.fromLTRB(
                     AppSpacing.screenPadding, AppSpacing.xl,
                     AppSpacing.screenPadding, AppSpacing.xl),
@@ -54,40 +47,40 @@ class TeacherProfileScreen extends ConsumerWidget {
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                          shape: BoxShape.circle, color: primaryColor),
+                          shape: BoxShape.circle, color: context.colors.primary),
                       child: Center(
                         child: Text(initials,
-                            style: AppTextStyles.h2(isDark: false).copyWith(
-                                color: AppColors.textInverseLight,
+                            style: context.ts.h2.copyWith(
+                                color: context.colors.textInverse,
                                 fontWeight: FontWeight.w700)),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    Text(user.name, style: AppTextStyles.h3(isDark: isDark)),
+                    Text(user.name, style: context.ts.h3),
                     const SizedBox(height: AppSpacing.xs),
                     Text(user.email,
-                        style: AppTextStyles.bodySmall(isDark: isDark)
-                            .copyWith(color: textSecondary)),
+                        style: context.ts.bodySmall
+                            .copyWith(color: context.colors.textSecondary)),
                     const SizedBox(height: AppSpacing.md),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
-                        color: primaryColor.withValues(alpha: 0.1),
+                        color: context.colors.primary.withValues(alpha: 0.1),
                         borderRadius: AppRadius.fullRadius,
                         border: Border.all(
-                            color: primaryColor.withValues(alpha: 0.35)),
+                            color: context.colors.primary.withValues(alpha: 0.35)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.person_outline,
-                              color: primaryColor, size: 14),
+                              color: context.colors.primary, size: 14),
                           const SizedBox(width: 4),
                           Text('Teacher',
-                              style: AppTextStyles.labelSmall(isDark: isDark)
+                              style: context.ts.labelSmall
                                   .copyWith(
-                                      color: primaryColor,
+                                      color: context.colors.primary,
                                       fontWeight: FontWeight.w600)),
                         ],
                       ),
@@ -102,20 +95,20 @@ class TeacherProfileScreen extends ConsumerWidget {
                     AppSpacing.xl, AppSpacing.screenPadding, 0),
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  color: surfaceColor,
+                  color: context.colors.surface,
                   borderRadius: AppRadius.lgRadius,
-                  border: Border.all(color: borderColor),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Row(
                   children: [
                     _Stat(value: '${teacherExams.length}',
-                        label: 'Exams', isDark: isDark),
-                    _VDiv(color: borderColor),
+                        label: 'Exams'),
+                    _VDiv(color: context.colors.border),
                     _Stat(value: '$publishedCount',
-                        label: 'Published', isDark: isDark),
-                    _VDiv(color: borderColor),
+                        label: 'Published'),
+                    _VDiv(color: context.colors.border),
                     _Stat(value: '$draftCount',
-                        label: 'Drafts', isDark: isDark),
+                        label: 'Drafts'),
                   ],
                 ),
               ),
@@ -126,17 +119,17 @@ class TeacherProfileScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenPadding),
                 child: Text('Preferences',
-                    style: AppTextStyles.labelMedium(isDark: isDark)
-                        .copyWith(color: textSecondary)),
+                    style: context.ts.labelMedium
+                        .copyWith(color: context.colors.textSecondary)),
               ),
               const SizedBox(height: AppSpacing.sm),
               Container(
                 margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenPadding),
                 decoration: BoxDecoration(
-                  color: surfaceColor,
+                  color: context.colors.surface,
                   borderRadius: AppRadius.lgRadius,
-                  border: Border.all(color: borderColor),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -144,23 +137,23 @@ class TeacherProfileScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       Icon(
-                        isDark
+                        Theme.of(context).brightness == Brightness.dark
                             ? Icons.dark_mode_outlined
                             : Icons.light_mode_outlined,
-                        color: textSecondary,
+                        color: context.colors.textSecondary,
                         size: 20,
                       ),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
                           child: Text('Dark Mode',
-                              style: AppTextStyles.bodyMedium(isDark: isDark))),
+                              style: context.ts.bodyMedium)),
                       Switch(
                         value: themeMode == ThemeMode.dark,
                         onChanged: (_) {
                           ref.read(themeProvider.notifier).toggle();
                         },
-                        activeThumbColor: primaryColor,
-                        activeTrackColor: primaryColor.withValues(alpha: 0.4),
+                        activeThumbColor: context.colors.primary,
+                        activeTrackColor: context.colors.primary.withValues(alpha: 0.4),
                       ),
                     ],
                   ),
@@ -173,8 +166,8 @@ class TeacherProfileScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenPadding),
                 child: Text('Account',
-                    style: AppTextStyles.labelMedium(isDark: isDark)
-                        .copyWith(color: textSecondary)),
+                    style: context.ts.labelMedium
+                        .copyWith(color: context.colors.textSecondary)),
               ),
               const SizedBox(height: AppSpacing.sm),
 
@@ -184,14 +177,14 @@ class TeacherProfileScreen extends ConsumerWidget {
                     horizontal: AppSpacing.screenPadding),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     borderRadius: AppRadius.lgRadius,
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: _Tile(
                     icon: Icons.lock_outline_rounded,
                     label: 'Change Password',
-                    isDark: isDark,
+
                     onTap: () => context.push(AppRoutes.changePassword),
                   ),
                 ),
@@ -204,25 +197,25 @@ class TeacherProfileScreen extends ConsumerWidget {
                     horizontal: AppSpacing.screenPadding),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     borderRadius: AppRadius.lgRadius,
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: _Tile(
                     icon: Icons.logout_rounded,
                     label: 'Sign Out',
-                    isDark: isDark,
+
                     destructive: true,
                     onTap: () async {
                       final confirm = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
                               title: Text('Sign out?',
-                                  style: AppTextStyles.h4(isDark: isDark)),
+                                  style: context.ts.h4),
                               content: Text(
                                   'You will be returned to the login screen.',
                                   style:
-                                      AppTextStyles.bodyMedium(isDark: isDark)),
+                                      context.ts.bodyMedium),
                               actions: [
                                 TextButton(
                                     onPressed: () =>
@@ -232,7 +225,7 @@ class TeacherProfileScreen extends ConsumerWidget {
                                     onPressed: () => Navigator.pop(ctx, true),
                                     child: Text('Sign Out',
                                         style: TextStyle(
-                                            color: AppColors.errorLight))),
+                                            color: context.colors.error))),
                               ],
                             ),
                           ) ??
@@ -259,19 +252,18 @@ class TeacherProfileScreen extends ConsumerWidget {
 class _Stat extends StatelessWidget {
   final String value;
   final String label;
-  final bool isDark;
 
   const _Stat(
-      {required this.value, required this.label, required this.isDark});
+      {required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) => Expanded(
         child: Column(
           children: [
-            Text(value, style: AppTextStyles.h3(isDark: isDark)),
+            Text(value, style: context.ts.h3),
             const SizedBox(height: AppSpacing.xs),
             Text(label,
-                style: AppTextStyles.labelSmall(isDark: isDark),
+                style: context.ts.labelSmall,
                 textAlign: TextAlign.center),
           ],
         ),
@@ -290,14 +282,12 @@ class _VDiv extends StatelessWidget {
 class _Tile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isDark;
   final bool destructive;
   final VoidCallback onTap;
 
   const _Tile({
     required this.icon,
     required this.label,
-    required this.isDark,
     required this.onTap,
     this.destructive = false,
   });
@@ -305,11 +295,11 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = destructive
-        ? AppColors.errorLight
-        : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight);
+        ? context.colors.error
+        : (context.colors.textPrimary);
     final iconColor = destructive
-        ? AppColors.errorLight
-        : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight);
+        ? context.colors.error
+        : (context.colors.textSecondary);
 
     return InkWell(
       onTap: onTap,
@@ -322,14 +312,12 @@ class _Tile extends StatelessWidget {
             const SizedBox(width: AppSpacing.lg),
             Expanded(
                 child: Text(label,
-                    style: AppTextStyles.bodyMedium(isDark: isDark)
+                    style: context.ts.bodyMedium
                         .copyWith(color: color))),
             if (!destructive)
               Icon(Icons.chevron_right,
                   size: 18,
-                  color: isDark
-                      ? AppColors.textSecondaryDark
-                      : AppColors.textSecondaryLight),
+                  color: context.colors.textSecondary),
           ],
         ),
       ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../app/router/app_router.dart';
 import '../../../shared/widgets/admin_bottom_nav.dart';
@@ -21,29 +20,20 @@ class AdminTeacherListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = context.isDarkMode;
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor =
-        isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-
     final teachers = ref.watch(teacherProfilesProvider);
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: context.colors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text('Teachers', style: AppTextStyles.h4(isDark: isDark)),
+        title: Text('Teachers', style: context.ts.h4),
         centerTitle: false,
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showInviteSheet(context),
-        backgroundColor: primaryColor,
+        backgroundColor: context.colors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
       body: teachers.isEmpty
@@ -51,8 +41,8 @@ class AdminTeacherListScreen extends ConsumerWidget {
               child: Text(
                 'No teachers yet.\nTap + to invite one.',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium(isDark: isDark)
-                    .copyWith(color: textSecondary),
+                style: context.ts.bodyMedium
+                    .copyWith(color: context.colors.textSecondary),
               ),
             )
           : ListView.separated(
@@ -74,9 +64,9 @@ class AdminTeacherListScreen extends ConsumerWidget {
 
                 return Container(
                   decoration: BoxDecoration(
-                    color: surfaceColor,
+                    color: context.colors.surface,
                     borderRadius: AppRadius.lgRadius,
-                    border: Border.all(color: borderColor),
+                    border: Border.all(color: context.colors.border),
                   ),
                   padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -87,14 +77,14 @@ class AdminTeacherListScreen extends ConsumerWidget {
                         height: 44,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF7C3AED).withValues(alpha: 0.12),
+                          color: context.colors.accentPurple.withValues(alpha: 0.12),
                         ),
                         child: Center(
                           child: Text(
                             initials,
-                            style: AppTextStyles.labelMedium(isDark: isDark)
+                            style: context.ts.labelMedium
                                 .copyWith(
-                                    color: const Color(0xFF7C3AED),
+                                    color: context.colors.accentPurple,
                                     fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -105,22 +95,22 @@ class AdminTeacherListScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(p.name,
-                                style: AppTextStyles.bodyMedium(isDark: isDark)
+                                style: context.ts.bodyMedium
                                     .copyWith(fontWeight: FontWeight.w600),
                                 overflow: TextOverflow.ellipsis),
                             Text(p.email,
-                                style: AppTextStyles.bodySmall(isDark: isDark)
-                                    .copyWith(color: textSecondary),
+                                style: context.ts.bodySmall
+                                    .copyWith(color: context.colors.textSecondary),
                                 overflow: TextOverflow.ellipsis),
                             const SizedBox(height: AppSpacing.xs),
                             Text('$examCount exam${examCount == 1 ? '' : 's'}',
-                                style: AppTextStyles.labelSmall(isDark: isDark)
-                                    .copyWith(color: textSecondary)),
+                                style: context.ts.labelSmall
+                                    .copyWith(color: context.colors.textSecondary)),
                           ],
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      _StatusBadge(isPending: p.mustChangePassword, isDark: isDark),
+                      _StatusBadge(isPending: p.mustChangePassword),
                     ],
                   ),
                 );
@@ -134,15 +124,14 @@ class AdminTeacherListScreen extends ConsumerWidget {
 
 class _StatusBadge extends StatelessWidget {
   final bool isPending;
-  final bool isDark;
 
-  const _StatusBadge({required this.isPending, required this.isDark});
+  const _StatusBadge({required this.isPending});
 
   @override
   Widget build(BuildContext context) {
     final color = isPending
-        ? (isDark ? AppColors.warningDark : AppColors.warningLight)
-        : (isDark ? AppColors.successDark : AppColors.successLight);
+        ? (context.colors.warning)
+        : (context.colors.success);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -154,7 +143,7 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: Text(
         isPending ? 'Pending' : 'Active',
-        style: AppTextStyles.labelSmall(isDark: isDark)
+        style: context.ts.labelSmall
             .copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );

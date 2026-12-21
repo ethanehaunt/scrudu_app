@@ -18,11 +18,6 @@ class ProgressScreen extends ConsumerWidget {
     final exams = ref.watch(examsListProvider);
     final attempts = ref.watch(currentStudentAttemptsProvider);
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     // Stats
     final totalAttempts = attempts.length;
@@ -35,7 +30,7 @@ class ProgressScreen extends ConsumerWidget {
     final passCount = attempts.where((a) => a.percentage >= 70).length;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,12 +43,12 @@ class ProgressScreen extends ConsumerWidget {
                 AppSpacing.screenPadding,
                 0,
               ),
-              child: Text('My Progress', style: AppTextStyles.h2(isDark: isDark)),
+              child: Text('My Progress', style: context.ts.h2),
             ),
 
             Expanded(
               child: attempts.isEmpty
-                  ? _EmptyState(isDark: isDark, primaryColor: primaryColor, onBrowse: () => context.go(AppRoutes.studentExams))
+                  ? _EmptyState(primaryColor: context.colors.primary, onBrowse: () => context.go(AppRoutes.studentExams))
                   : ListView(
                       padding: const EdgeInsets.all(AppSpacing.screenPadding),
                       children: [
@@ -64,16 +59,14 @@ class ProgressScreen extends ConsumerWidget {
                               label: 'Attempts',
                               value: '$totalAttempts',
                               icon: Icons.assignment_outlined,
-                              color: primaryColor,
-                              isDark: isDark,
+                              color: context.colors.primary,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             _SummaryCard(
                               label: 'Passed',
                               value: '$passCount',
                               icon: Icons.emoji_events_outlined,
-                              color: AppColors.successLight,
-                              isDark: isDark,
+                              color: context.colors.success,
                             ),
                           ],
                         ),
@@ -84,16 +77,14 @@ class ProgressScreen extends ConsumerWidget {
                               label: 'Average',
                               value: '${avgScore.toStringAsFixed(0)}%',
                               icon: Icons.trending_up_outlined,
-                              color: primaryColor,
-                              isDark: isDark,
+                              color: context.colors.primary,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             _SummaryCard(
                               label: 'Best',
                               value: '${bestScore.toStringAsFixed(0)}%',
                               icon: Icons.star_outline,
-                              color: AppColors.warningLight,
-                              isDark: isDark,
+                              color: context.colors.warning,
                             ),
                           ],
                         ),
@@ -101,15 +92,15 @@ class ProgressScreen extends ConsumerWidget {
 
                         // ── Score bar chart ────────────────────────────────
                         Text('Score History',
-                            style: AppTextStyles.bodyLarge(isDark: isDark)
+                            style: context.ts.bodyLarge
                                 .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                         const SizedBox(height: AppSpacing.lg),
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.lg),
                           decoration: BoxDecoration(
-                            color: surfaceColor,
+                            color: context.colors.surface,
                             borderRadius: AppRadius.lgRadius,
-                            border: Border.all(color: borderColor),
+                            border: Border.all(color: context.colors.border),
                           ),
                           child: _ScoreChart(
                             attempts: attempts
@@ -121,15 +112,14 @@ class ProgressScreen extends ConsumerWidget {
                                   .firstOrNull;
                               return exam?.title.split(' ').first ?? 'Exam';
                             }).toList(),
-                            primaryColor: primaryColor,
-                            isDark: isDark,
+                            primaryColor: context.colors.primary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xxxl),
 
                         // ── Attempt history list ───────────────────────────
                         Text('Attempt History',
-                            style: AppTextStyles.bodyLarge(isDark: isDark)
+                            style: context.ts.bodyLarge
                                 .copyWith(fontWeight: FontWeight.w700, fontSize: 15)),
                         const SizedBox(height: AppSpacing.lg),
                         ...attempts.map((attempt) {
@@ -140,13 +130,13 @@ class ProgressScreen extends ConsumerWidget {
 
                           final pct = attempt.percentage.clamp(0.0, 100.0);
                           final statusColor = passed
-                              ? (isDark ? AppColors.successDark : AppColors.successLight)
-                              : (isDark ? AppColors.errorDark : AppColors.errorLight);
+                              ? (context.colors.success)
+                              : (context.colors.error);
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: AppSpacing.md),
                             child: Material(
-                              color: surfaceColor,
+                              color: context.colors.surface,
                               borderRadius: AppRadius.mdRadius,
                               child: InkWell(
                                 onTap: () => context.push(AppRoutes.examReviewPath(attempt.id)),
@@ -154,9 +144,9 @@ class ProgressScreen extends ConsumerWidget {
                                 child: Container(
                                   padding: const EdgeInsets.all(AppSpacing.lg),
                                   decoration: BoxDecoration(
-                                    color: surfaceColor,
+                                    color: context.colors.surface,
                                     borderRadius: AppRadius.mdRadius,
-                                    border: isDark ? Border.all(color: borderColor) : null,
+                                    border: isDark ? Border.all(color: context.colors.border) : null,
                                     boxShadow: isDark
                                         ? null
                                         : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
@@ -192,7 +182,7 @@ class ProgressScreen extends ConsumerWidget {
                                                 children: [
                                                   Text(
                                                     exam?.title ?? 'Unknown Exam',
-                                                    style: AppTextStyles.bodyMedium(isDark: isDark)
+                                                    style: context.ts.bodyMedium
                                                         .copyWith(fontWeight: FontWeight.w600),
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
@@ -200,27 +190,27 @@ class ProgressScreen extends ConsumerWidget {
                                                   const SizedBox(height: 5),
                                                   Row(
                                                     children: [
-                                                      Icon(Icons.star_outline_rounded, size: 12, color: textSecondary),
+                                                      Icon(Icons.star_outline_rounded, size: 12, color: context.colors.textSecondary),
                                                       const SizedBox(width: 3),
                                                       Text('${attempt.score}/${attempt.totalMarks}',
-                                                          style: AppTextStyles.labelSmall(isDark: isDark)
-                                                              .copyWith(color: textSecondary, fontSize: 11)),
+                                                          style: context.ts.labelSmall
+                                                              .copyWith(color: context.colors.textSecondary, fontSize: 11)),
                                                       const SizedBox(width: AppSpacing.sm),
-                                                      Icon(Icons.timer_outlined, size: 12, color: textSecondary),
+                                                      Icon(Icons.timer_outlined, size: 12, color: context.colors.textSecondary),
                                                       const SizedBox(width: 3),
                                                       Text(
                                                         attempt.submittedAt != null
                                                             ? '${attempt.submittedAt!.difference(attempt.startedAt).inMinutes}m'
                                                             : '${exam?.durationMinutes ?? 0}m',
-                                                          style: AppTextStyles.labelSmall(isDark: isDark)
-                                                              .copyWith(color: textSecondary, fontSize: 11)),
+                                                          style: context.ts.labelSmall
+                                                              .copyWith(color: context.colors.textSecondary, fontSize: 11)),
                                                       const SizedBox(width: AppSpacing.sm),
-                                                      Icon(Icons.calendar_today_outlined, size: 12, color: textSecondary),
+                                                      Icon(Icons.calendar_today_outlined, size: 12, color: context.colors.textSecondary),
                                                       const SizedBox(width: 3),
                                                       Text(
                                                         DateFormat('dd MMM').format(attempt.submittedAt ?? attempt.startedAt),
-                                                        style: AppTextStyles.labelSmall(isDark: isDark)
-                                                            .copyWith(color: textSecondary, fontSize: 11)),
+                                                        style: context.ts.labelSmall
+                                                            .copyWith(color: context.colors.textSecondary, fontSize: 11)),
                                                     ],
                                                   ),
                                                 ],
@@ -278,27 +268,23 @@ class _ScoreChart extends StatelessWidget {
   final List<double> attempts;
   final List<String> labels;
   final Color primaryColor;
-  final bool isDark;
 
   const _ScoreChart({
     required this.attempts,
     required this.labels,
     required this.primaryColor,
-    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textSecondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     if (attempts.isEmpty) {
       return SizedBox(
         height: 160,
         child: Center(
           child: Text('No data yet',
-              style: AppTextStyles.bodySmall(isDark: isDark)
-                  .copyWith(color: textSecondary)),
+              style: context.ts.bodySmall
+                  .copyWith(color: context.colors.textSecondary)),
         ),
       );
     }
@@ -319,7 +305,7 @@ class _ScoreChart extends StatelessWidget {
                     .map((l) => Text(l,
                         style: TextStyle(
                             fontSize: 9,
-                            color: textSecondary,
+                            color: context.colors.textSecondary,
                             fontWeight: FontWeight.w500)))
                     .toList(),
               ),
@@ -329,8 +315,9 @@ class _ScoreChart extends StatelessWidget {
                 child: CustomPaint(
                   painter: _LineChartPainter(
                     values: attempts,
-                    primaryColor: primaryColor,
-                    isDark: isDark,
+                    primaryColor: context.colors.primary,
+                    successColor: context.colors.success,
+                    errorColor: context.colors.error,
                   ),
                 ),
               ),
@@ -345,7 +332,7 @@ class _ScoreChart extends StatelessWidget {
             ...List.generate(attempts.length, (i) => Expanded(
               child: Text(
                 labels.length > i ? labels[i] : '',
-                style: TextStyle(fontSize: 9, color: textSecondary),
+                style: TextStyle(fontSize: 9, color: context.colors.textSecondary),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -359,10 +346,10 @@ class _ScoreChart extends StatelessWidget {
           children: [
             const SizedBox(width: 28),
             Container(width: 16, height: 1.5,
-                color: AppColors.successLight.withValues(alpha: 0.7)),
+                color: context.colors.success.withValues(alpha: 0.7)),
             const SizedBox(width: 4),
             Text('Pass mark (70%)',
-                style: TextStyle(fontSize: 9, color: textSecondary)),
+                style: TextStyle(fontSize: 9, color: context.colors.textSecondary)),
           ],
         ),
       ],
@@ -373,12 +360,14 @@ class _ScoreChart extends StatelessWidget {
 class _LineChartPainter extends CustomPainter {
   final List<double> values;
   final Color primaryColor;
-  final bool isDark;
+  final Color successColor;
+  final Color errorColor;
 
   const _LineChartPainter({
     required this.values,
     required this.primaryColor,
-    required this.isDark,
+    required this.successColor,
+    required this.errorColor,
   });
 
   @override
@@ -401,7 +390,7 @@ class _LineChartPainter extends CustomPainter {
       Offset(0, passY),
       Offset(w, passY),
       Paint()
-        ..color = AppColors.successLight.withValues(alpha: 0.5)
+        ..color = successColor.withValues(alpha: 0.5)
         ..strokeWidth = 1
         ..style = PaintingStyle.stroke,
     );
@@ -454,11 +443,11 @@ class _LineChartPainter extends CustomPainter {
     for (int i = 0; i < n; i++) {
       final p = point(i);
       final passed = values[i] >= 70;
-      final dotColor = passed ? AppColors.successLight : AppColors.errorLight;
+      final dotColor = passed ? successColor : errorColor;
 
       // White ring
       canvas.drawCircle(p, 5,
-          Paint()..color = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFFFFFF));
+          Paint()..color = const Color(0xFFFFFFFF));
       // Colored dot
       canvas.drawCircle(p, 3.5, Paint()..color = dotColor);
     }
@@ -466,7 +455,7 @@ class _LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LineChartPainter old) =>
-      old.values != values || old.primaryColor != primaryColor;
+      old.values != values || old.primaryColor != primaryColor || old.successColor != successColor || old.errorColor != errorColor;
 }
 
 // ── Summary Card ────────────────────────────────────────────────────────────
@@ -476,28 +465,24 @@ class _SummaryCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
-  final bool isDark;
 
   const _SummaryCard({
     required this.label,
     required this.value,
     required this.icon,
     required this.color,
-    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: surface,
+          color: context.colors.surface,
           borderRadius: AppRadius.mdRadius,
-          border: Border.all(color: border),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
@@ -514,9 +499,9 @@ class _SummaryCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, style: AppTextStyles.h3(isDark: isDark)),
+                Text(value, style: context.ts.h3),
                 Text(label,
-                    style: AppTextStyles.labelSmall(isDark: isDark)),
+                    style: context.ts.labelSmall),
               ],
             ),
           ],
@@ -529,12 +514,10 @@ class _SummaryCard extends StatelessWidget {
 // ── Empty State ─────────────────────────────────────────────────────────────
 
 class _EmptyState extends StatelessWidget {
-  final bool isDark;
   final Color primaryColor;
   final VoidCallback onBrowse;
 
   const _EmptyState({
-    required this.isDark,
     required this.primaryColor,
     required this.onBrowse,
   });
@@ -551,26 +534,26 @@ class _EmptyState extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.1),
+                color: context.colors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.bar_chart_outlined,
-                  size: 40, color: primaryColor),
+                  size: 40, color: context.colors.primary),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text('No attempts yet', style: AppTextStyles.h4(isDark: isDark)),
+            Text('No attempts yet', style: context.ts.h4),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Complete an exam to see your progress here.',
-              style: AppTextStyles.bodyMedium(isDark: isDark),
+              style: context.ts.bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xxxl),
             ElevatedButton(
               onPressed: onBrowse,
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: AppColors.textInverseLight,
+                backgroundColor: context.colors.primary,
+                foregroundColor: context.colors.textInverse,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xxl,
                   vertical: AppSpacing.md,
@@ -578,7 +561,7 @@ class _EmptyState extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.buttonRadius),
               ),
-              child: Text('Browse Exams', style: AppTextStyles.button()),
+              child: Text('Browse Exams', style: context.ts.button),
             ),
           ],
         ),

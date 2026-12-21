@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/extensions/context_extensions.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/offline_service.dart';
 import '../../../app/router/app_router.dart';
@@ -94,15 +93,14 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
   }
 
   void _showOfflineSuccess() {
-    final isDark = context.isDarkMode;
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: Text('Saved Offline', style: AppTextStyles.h4(isDark: isDark)),
+        title: Text('Saved Offline', style: context.ts.h4),
         content: Text(
           'Your answers have been saved on this device. They will be submitted automatically when you are back online.',
-          style: AppTextStyles.bodyMedium(isDark: isDark),
+          style: context.ts.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -119,16 +117,10 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
     final exams = ref.watch(examsListProvider);
     final examId = _examIdFromAttempt(widget.attemptId);
     final exam = exams.where((e) => e.id == examId).firstOrNull;
 
-    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
 
     final session = ref.watch(examSessionProvider);
     final totalQ = exam?.questionCount ?? 0;
@@ -136,7 +128,7 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
     final unanswered = totalQ - answered;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: context.colors.background,
       body: FadeTransition(
         opacity: _fadeAnim,
         child: Padding(
@@ -152,13 +144,13 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
-                    color: primaryColor.withValues(alpha: 0.1),
+                    color: context.colors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.assignment_turned_in_outlined,
                     size: 52,
-                    color: primaryColor,
+                    color: context.colors.primary,
                   ),
                 ),
               ),
@@ -166,14 +158,14 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
 
               Text(
                 'Ready to submit?',
-                style: AppTextStyles.h2(isDark: isDark),
+                style: context.ts.h2,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 exam?.title ?? 'Exam',
-                style: AppTextStyles.bodyMedium(isDark: isDark)
-                    .copyWith(color: textSecondary),
+                style: context.ts.bodyMedium
+                    .copyWith(color: context.colors.textSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xxxl),
@@ -182,38 +174,35 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
               Container(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: surfaceColor,
+                  color: context.colors.surface,
                   borderRadius: AppRadius.lgRadius,
-                  border: Border.all(color: borderColor),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Column(
                   children: [
                     _SummaryRow(
                       icon: Icons.check_circle_outline,
-                      iconColor: AppColors.successLight,
+                      iconColor: context.colors.success,
                       label: 'Answered',
                       value: '$answered',
-                      isDark: isDark,
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    Divider(color: borderColor, height: 1),
+                    Divider(color: context.colors.border, height: 1),
                     const SizedBox(height: AppSpacing.lg),
                     _SummaryRow(
                       icon: Icons.radio_button_unchecked,
-                      iconColor: AppColors.warningLight,
+                      iconColor: context.colors.warning,
                       label: 'Unanswered',
                       value: '$unanswered',
-                      isDark: isDark,
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    Divider(color: borderColor, height: 1),
+                    Divider(color: context.colors.border, height: 1),
                     const SizedBox(height: AppSpacing.lg),
                     _SummaryRow(
                       icon: Icons.help_outline,
-                      iconColor: primaryColor,
+                      iconColor: context.colors.primary,
                       label: 'Total Questions',
                       value: '$totalQ',
-                      isDark: isDark,
                     ),
                   ],
                 ),
@@ -225,22 +214,22 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: AppColors.warningLight.withValues(alpha: 0.08),
+                    color: context.colors.warning.withValues(alpha: 0.08),
                     borderRadius: AppRadius.mdRadius,
                     border: Border.all(
-                      color: AppColors.warningLight.withValues(alpha: 0.35),
+                      color: context.colors.warning.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.info_outline,
-                          color: AppColors.warningLight, size: 18),
+                          color: context.colors.warning, size: 18),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           'You have $unanswered unanswered question${unanswered == 1 ? '' : 's'}. Unanswered questions score zero.',
-                          style: AppTextStyles.bodySmall(isDark: isDark)
-                              .copyWith(color: AppColors.warningLight),
+                          style: context.ts.bodySmall
+                              .copyWith(color: context.colors.warning),
                         ),
                       ),
                     ],
@@ -256,21 +245,21 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: AppColors.textInverseLight,
+                    backgroundColor: context.colors.primary,
+                    foregroundColor: context.colors.onPrimary,
                     shape: RoundedRectangleBorder(
                         borderRadius: AppRadius.buttonRadius),
                   ),
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.textInverseLight,
+                            color: context.colors.onPrimary,
                           ),
                         )
-                      : Text('Submit Exam', style: AppTextStyles.button()),
+                      : Text('Submit Exam', style: context.ts.button),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -284,13 +273,13 @@ class _ExamSubmissionScreenState extends ConsumerState<ExamSubmissionScreen>
                   }
                 },
                 style: TextButton.styleFrom(
-                  foregroundColor: primaryColor,
+                  foregroundColor: context.colors.primary,
                   overlayColor: Colors.transparent,
                 ),
                 child: Text(
                   'Go Back & Review',
-                  style: AppTextStyles.bodyMedium(isDark: isDark)
-                      .copyWith(color: primaryColor),
+                  style: context.ts.bodyMedium
+                      .copyWith(color: context.colors.primary),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -309,14 +298,12 @@ class _SummaryRow extends StatelessWidget {
   final Color iconColor;
   final String label;
   final String value;
-  final bool isDark;
 
   const _SummaryRow({
     required this.icon,
     required this.iconColor,
     required this.label,
     required this.value,
-    required this.isDark,
   });
 
   @override
@@ -325,11 +312,11 @@ class _SummaryRow extends StatelessWidget {
       children: [
         Icon(icon, color: iconColor, size: 20),
         const SizedBox(width: AppSpacing.md),
-        Text(label, style: AppTextStyles.bodyMedium(isDark: isDark)),
+        Text(label, style: context.ts.bodyMedium),
         const Spacer(),
         Text(
           value,
-          style: AppTextStyles.h4(isDark: isDark),
+          style: context.ts.h4,
         ),
       ],
     );
