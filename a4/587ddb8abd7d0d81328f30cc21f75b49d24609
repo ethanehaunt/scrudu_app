@@ -1,0 +1,45 @@
+supabase/seed/seed_data.sql
+  s_2a0647656ba272::t_d6a6ba5f8dada4 11,16-17,32,44,56,68,123,183,299,331
+  s_2a0647656ba272::t_3549d212eb7936 106-109,111
+  s_2a0647656ba272::t_b2756e5b4eb6b2 179-182
+lib/features/user/screens/change_password_screen.dart
+  s_2a0647656ba272::t_a6fb8437494ee4 73-79
+lib/features/dashboard/screens/student_dashboard_screen.dart
+  s_2a0647656ba272::t_d72fa3a0bb4985 195-199
+lib/features/exam/screens/exam_detail_teacher_screen.dart
+  s_2a0647656ba272::t_02e32f8ec9ca22 66-75,78-82
+test/models/profile_model_test.dart
+  s_2a0647656ba272::t_f2fb0e8de16e42 30,32-36
+lib/features/auth/screens/signup_screen.dart
+  s_2a0647656ba272::t_11d7d214dc904a 47,49
+  s_2a0647656ba272::t_2971f905123d91 262-263
+lib/features/auth/providers/auth_providers.dart
+  s_2a0647656ba272::t_41b31dfaeadc7b 169-171
+lib/features/auth/screens/otp_verification_screen.dart
+  s_2a0647656ba272::t_877505c4d58995 110-116
+lib/features/auth/screens/login_screen.dart
+  s_2a0647656ba272::t_9b006e01538968 47-75
+  s_2a0647656ba272::t_506c2b66cb0266 186
+  s_2a0647656ba272::t_89d91b8d96b86b 4
+  s_2a0647656ba272::t_6827402f2c64ec 196
+lib/features/auth/screens/splash_screen.dart
+  s_2a0647656ba272::t_500eab9be5cdca 51-57
+test/security/rls_rules_test.dart
+  s_2a0647656ba272::t_463e5ea6932b88 202,207-219
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a4587ddb8abd7d0d81328f30cc21f75b49d24609",
+  "prompts": {},
+  "sessions": {
+    "s_2a0647656ba272": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "22ac9d5c-af95-4d92-94d1-fe6d60a71c43",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
