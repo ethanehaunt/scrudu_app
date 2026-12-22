@@ -1,0 +1,21 @@
+.github/workflows/build.yml
+  s_2a0647656ba272::t_2c8e0231a49715 87-108,110-123,151-169,177-182,184-192,223-225,228,238-239,242-261,269-284
+  s_2a0647656ba272::t_b22578226c0fe0 1-43
+  s_2a0647656ba272::t_d73cc2aae63e51 44-86,109,124-150,170-176,183,193-222,226-227,229-237,240-241,262-268
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ff7d06d91ccbcfd65af19d194f4eb6e24eeb7176",
+  "prompts": {},
+  "sessions": {
+    "s_2a0647656ba272": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "22ac9d5c-af95-4d92-94d1-fe6d60a71c43",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
