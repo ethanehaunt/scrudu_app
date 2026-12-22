@@ -107,9 +107,13 @@ class _OtpVerificationScreenState
         final profile = ProfileModel.fromJson(data);
         ref.read(currentUserProvider.notifier).state = profile;
         if (!mounted) return;
-        context.go(profile.role == UserRole.teacher
-            ? AppRoutes.teacherDashboard
-            : AppRoutes.studentDashboard);
+        if (profile.role == UserRole.admin) {
+          context.go(AppRoutes.adminDashboard);
+        } else if (profile.role == UserRole.teacher) {
+          context.go(AppRoutes.teacherDashboard);
+        } else {
+          context.go(AppRoutes.studentDashboard);
+        }
       }
     } on AuthException catch (e) {
       if (!mounted) return;

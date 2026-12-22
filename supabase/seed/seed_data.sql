@@ -8,14 +8,13 @@
 -- All passwords: Test@1234
 -- ============================================================
 
--- ── 0. Disable the signup trigger so we control everything ──
-alter table auth.users disable trigger on_auth_user_created;
-
--- ── 1. Organisation ─────────────────────────────────────────
+-- ── 1. Organisation (must exist before users so trigger can resolve join_code) ──
 insert into public.organisations (id, name, join_code) values
   ('11111111-1111-1111-1111-111111111111', 'Scrúdú Demo School', 'SCRUDU01');
 
 -- ── 2. Auth users (password = Test@1234 for all) ────────────
+-- The on_auth_user_created trigger will auto-create profiles
+-- using name, role, and join_code from raw_user_meta_data.
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at,
@@ -30,7 +29,7 @@ insert into auth.users (
     crypt('Test@1234', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
-    '{"name":"Demo Admin","role":"admin"}',
+    '{"name":"Demo Admin","role":"admin","join_code":"SCRUDU01"}',
     false
   ),
   -- Teacher
@@ -42,7 +41,7 @@ insert into auth.users (
     crypt('Test@1234', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
-    '{"name":"Ms. Sarah Chen","role":"teacher"}',
+    '{"name":"Ms. Sarah Chen","role":"teacher","join_code":"SCRUDU01"}',
     false
   ),
   -- Student 1
@@ -54,7 +53,7 @@ insert into auth.users (
     crypt('Test@1234', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
-    '{"name":"Rahul Sharma","role":"student"}',
+    '{"name":"Rahul Sharma","role":"student","join_code":"SCRUDU01"}',
     false
   ),
   -- Student 2
@@ -66,7 +65,7 @@ insert into auth.users (
     crypt('Test@1234', gen_salt('bf')),
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
-    '{"name":"Priya Patel","role":"student"}',
+    '{"name":"Priya Patel","role":"student","join_code":"SCRUDU01"}',
     false
   );
 
@@ -104,17 +103,12 @@ insert into auth.identities (
     now(), now(), now()
   );
 
--- ── 4. Profiles ─────────────────────────────────────────────
-insert into public.profiles (id, name, email, role, org_id) values
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Demo Admin',     'admin@scrudu.test',    'admin',   '11111111-1111-1111-1111-111111111111'),
-  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Ms. Sarah Chen', 'teacher@scrudu.test',  'teacher', '11111111-1111-1111-1111-111111111111'),
-  ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'Rahul Sharma',   'student1@scrudu.test', 'student', '11111111-1111-1111-1111-111111111111'),
-  ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'Priya Patel',    'student2@scrudu.test', 'student', '11111111-1111-1111-1111-111111111111');
+-- ── 4. Disable org_id auto-set triggers (they call my_org_id() which
+--       returns null in SQL Editor since there's no authenticated user) ──
+alter table public.classes disable trigger classes_set_org_id;
+alter table public.exams   disable trigger exams_set_org_id;
 
--- ── 5. Re-enable the signup trigger ─────────────────────────
-alter table auth.users enable trigger on_auth_user_created;
-
--- ── 6. Classes ──────────────────────────────────────────────
+-- ── 5. Classes ──────────────────────────────────────────────
 insert into public.classes (id, name, created_by, org_id) values
   ('22222222-2222-2222-2222-222222222222', 'Class 10-A', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111'),
   ('33333333-3333-3333-3333-333333333333', 'Class 12-B', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111');
@@ -126,7 +120,7 @@ insert into public.class_members (class_id, user_id) values
   ('22222222-2222-2222-2222-222222222222', 'dddddddd-dddd-dddd-dddd-dddddddddddd'),
   ('33333333-3333-3333-3333-333333333333', 'dddddddd-dddd-dddd-dddd-dddddddddddd');
 
--- ── 7. Exams ────────────────────────────────────────────────
+-- ── 5. Exams ────────────────────────────────────────────────
 
 -- Exam 1: Published — Mathematics Mid-Term (5 questions, 10 marks each)
 insert into public.exams (
@@ -182,7 +176,11 @@ insert into public.exams (
   'immediate'
 );
 
--- ── 8. Questions + Options ──────────────────────────────────
+-- Re-enable org_id triggers
+alter table public.classes enable trigger classes_set_org_id;
+alter table public.exams   enable trigger exams_set_org_id;
+
+-- ── 6. Questions + Options ──────────────────────────────────
 
 -- ── Exam 1: Mathematics Mid-Term ────────────────────────────
 
@@ -298,7 +296,7 @@ insert into public.question_options (id, question_id, text, order_index, is_corr
   ('b3000004-0000-0000-0000-000000000003', 'a3000004-0000-0000-0000-000000000001', 'walked',  2, false),
   ('b3000004-0000-0000-0000-000000000004', 'a3000004-0000-0000-0000-000000000001', 'slowly',  3, false);
 
--- ── 9. Exam Attempts ────────────────────────────────────────
+-- ── 7. Exam Attempts ────────────────────────────────────────
 
 -- Rahul Sharma: scored 40/50 (80%) on Math Mid-Term — passed
 insert into public.exam_attempts (
@@ -330,7 +328,7 @@ insert into public.exam_attempts (
   15, 20, 75.00, 'graded', now() - interval '5 days'
 );
 
--- ── 10. Attempt Answers ─────────────────────────────────────
+-- ── 8. Attempt Answers ─────────────────────────────────────
 
 -- Rahul's Math attempt: Q1 correct, Q2 correct, Q3 correct, Q4 correct, Q5 wrong
 insert into public.attempt_answers (attempt_id, question_id, selected_option_id, is_correct, marks_obtained) values

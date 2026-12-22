@@ -63,19 +63,23 @@ class ExamDetailTeacherScreen extends ConsumerWidget {
     // Persist to Supabase
     try {
       await ref.read(supabaseServiceProvider).updateExamStatus(id, status);
+      final label = status == ExamStatus.published
+          ? 'Exam published'
+          : status == ExamStatus.draft
+              ? 'Exam unpublished'
+              : 'Exam closed';
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(label), behavior: SnackBarBehavior.floating),
+        );
+      }
     } catch (_) {
-      // Revert on failure
       ref.read(examsProvider.notifier).reload();
-    }
-    final label = status == ExamStatus.published
-        ? 'Exam published'
-        : status == ExamStatus.draft
-            ? 'Exam unpublished'
-            : 'Exam closed';
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(label), behavior: SnackBarBehavior.floating),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to update status'), behavior: SnackBarBehavior.floating),
+        );
+      }
     }
   }
 

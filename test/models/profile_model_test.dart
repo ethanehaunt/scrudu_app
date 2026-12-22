@@ -27,8 +27,13 @@ void main() {
       expect(model.role, UserRole.teacher);
     });
 
-    test('fromJson defaults unknown role to student', () {
+    test('fromJson maps admin role correctly', () {
       final model = ProfileModel.fromJson({...baseJson, 'role': 'admin'});
+      expect(model.role, UserRole.admin);
+    });
+
+    test('fromJson defaults unknown role to student', () {
+      final model = ProfileModel.fromJson({...baseJson, 'role': 'moderator'});
       expect(model.role, UserRole.student);
     });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import '../../../core/theme/theme.dart';
 import '../../../app/router/app_router.dart';
 import '../providers/auth_providers.dart';
@@ -41,6 +42,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           password: _passwordCtrl.text,
           context: context,
         );
+  }
+
+  Future<void> _forgotPassword() async {
+    final email = _emailCtrl.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('Enter your email above first'),
+        backgroundColor: context.colors.warning,
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('Password reset link sent! Check your email.'),
+        backgroundColor: context.colors.success,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 5),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('Could not send reset email. Try again later.'),
+        backgroundColor: context.colors.error,
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
   }
 
   @override
@@ -153,7 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           validator: (v) {
                             if (v == null || v.isEmpty) return 'Password is required';
-                            if (v.length < 6) return 'Minimum 6 characters';
+                            if (v.length < 8) return 'Minimum 8 characters';
                             return null;
                           },
                         ),
@@ -163,7 +193,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
-                            onPressed: () {},
+                            onPressed: _forgotPassword,
                             child: Text(
                               'Forgot password?',
                               style: context.ts.labelMedium

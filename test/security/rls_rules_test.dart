@@ -199,16 +199,27 @@ void main() {
   });
 
   group('Profile role parsing', () {
-    test('non-teacher role string defaults to student', () {
+    test('admin role string maps to admin', () {
       final profile = ProfileModel.fromJson({
         'id': 'x',
         'name': 'X',
         'email': 'x@x.com',
-        'role': 'admin', // unexpected value
+        'role': 'admin',
         'avatar_url': null,
         'created_at': '2024-01-01T00:00:00.000Z',
       });
-      // admin is unknown — must default to student, never teacher
+      expect(profile.role, UserRole.admin);
+    });
+
+    test('unknown role string defaults to student', () {
+      final profile = ProfileModel.fromJson({
+        'id': 'x',
+        'name': 'X',
+        'email': 'x@x.com',
+        'role': 'moderator',
+        'avatar_url': null,
+        'created_at': '2024-01-01T00:00:00.000Z',
+      });
       expect(profile.role, UserRole.student);
     });
 

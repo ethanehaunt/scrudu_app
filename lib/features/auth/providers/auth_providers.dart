@@ -164,9 +164,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final router = GoRouter.of(context);
     await _supabase.auth.signOut();
     _ref.read(currentUserProvider.notifier).state = ProfileModel(id: '', name: '', email: '', role: UserRole.student, createdAt: DateTime(0));
-    // Invalidate data providers so the next login gets fresh data
     _ref.invalidate(examsProvider);
     _ref.invalidate(studentAttemptsProvider);
+    _ref.invalidate(allProfilesProvider);
+    _ref.invalidate(classesProvider);
+    _ref.invalidate(orgProvider);
     state = const AuthState();
     router.go(AppRoutes.login);
   }

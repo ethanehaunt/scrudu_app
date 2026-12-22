@@ -192,10 +192,11 @@ class StudentDashboardScreen extends ConsumerWidget {
                   )
                 else
                   for (final attempt in recentAttempts)
-                    _ResultCard(
-                      attempt: attempt,
-                      exam: exams.firstWhere((e) => e.id == attempt.examId),
-                    ),
+                    if (exams.any((e) => e.id == attempt.examId))
+                      _ResultCard(
+                        attempt: attempt,
+                        exam: exams.firstWhere((e) => e.id == attempt.examId),
+                      ),
                 const SizedBox(height: AppSpacing.xl),
               ],
             ),

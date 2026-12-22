@@ -44,9 +44,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   int get _passwordStrength {
     final p = _passwordCtrl.text;
-    if (p.length < 6) return 0;
+    if (p.length < 8) return 0;
     int score = 0;
-    if (p.length >= 8) score++;
+    if (p.length >= 10) score++;
     if (p.contains(RegExp(r'[A-Z]'))) score++;
     if (p.contains(RegExp(r'[0-9]'))) score++;
     if (p.contains(RegExp(r'[!@#\$%^&*]'))) score++;
@@ -259,8 +259,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             if (v == null || v.isEmpty) {
                               return 'Password is required';
                             }
-                            if (v.length < 6) {
-                              return 'Minimum 6 characters';
+                            if (v.length < 8) {
+                              return 'Minimum 8 characters';
                             }
                             return null;
                           },

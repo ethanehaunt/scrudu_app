@@ -70,6 +70,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     setState(() => _isLoading = true);
     try {
       final supabase = Supabase.instance.client;
+      final email = supabase.auth.currentUser?.email;
+      if (email != null) {
+        await supabase.auth.signInWithPassword(
+          email: email,
+          password: _currentPasswordCtrl.text,
+        );
+      }
       await supabase.auth.updateUser(
         UserAttributes(password: _newPasswordCtrl.text),
       );
