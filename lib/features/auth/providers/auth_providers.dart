@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../shared/models/profile_model.dart';
 import '../../../app/router/app_router.dart';
 
@@ -46,6 +47,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
+      AppLogger.auth('login attempt', email);
       final response = await _supabase.auth.signInWithPassword(
         email: email,
         password: password,
@@ -58,6 +60,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       _ref.read(currentUserProvider.notifier).state = profile;
       state = const AuthState();
+      AppLogger.auth('login success', '${profile.role.name} → ${profile.name}');
 
       if (!context.mounted) return;
 
@@ -83,8 +86,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         context.go(AppRoutes.studentDashboard);
       }
     } on AuthException catch (e) {
+      AppLogger.error('login failed', e);
       state = state.copyWith(isLoading: false, error: _friendlyAuthError(e.message));
     } catch (e) {
+      AppLogger.error('login error', e);
       state = state.copyWith(isLoading: false, error: 'Network error. Check your connection.');
     }
   }
@@ -99,6 +104,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
+      AppLogger.auth('signup attempt', '$email (${role.name})');
       final meta = <String, dynamic>{'name': name, 'role': role.name};
       if (joinCode != null && joinCode.isNotEmpty) {
         meta['join_code'] = joinCode;
@@ -128,14 +134,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       _ref.read(currentUserProvider.notifier).state = profile;
       state = const AuthState();
+      AppLogger.auth('signup success', '${profile.role.name} → ${profile.name}');
 
       if (!context.mounted) return;
       context.go(role == UserRole.teacher
           ? AppRoutes.teacherDashboard
           : AppRoutes.studentDashboard);
     } on AuthException catch (e) {
+      AppLogger.error('signup failed', e);
       state = state.copyWith(isLoading: false, error: _friendlyAuthError(e.message));
     } catch (e) {
+      AppLogger.error('signup error', e);
       state = state.copyWith(isLoading: false, error: 'Network error. Check your connection.');
     }
   }
@@ -161,6 +170,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout(BuildContext context) async {
+    AppLogger.auth('logout');
     final router = GoRouter.of(context);
     await _supabase.auth.signOut();
     _ref.read(currentUserProvider.notifier).state = ProfileModel(id: '', name: '', email: '', role: UserRole.student, createdAt: DateTime(0));
