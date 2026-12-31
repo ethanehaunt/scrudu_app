@@ -194,14 +194,6 @@ create policy "attempts: student read own or teacher read"
       select 1 from public.exams e
       where e.id = exam_id and e.teacher_id = auth.uid()
     )
-    or exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.role = 'admin'
-      and exists (
-        select 1 from public.exams e
-        where e.id = exam_id and e.org_id = public.my_org_id()
-      )
-    )
   );
 
 create policy "attempts: student insert"
@@ -224,14 +216,6 @@ create policy "answers: read"
           or exists (
             select 1 from public.exams e
             where e.id = a.exam_id and e.teacher_id = auth.uid()
-          )
-          or exists (
-            select 1 from public.profiles p
-            where p.id = auth.uid() and p.role = 'admin'
-            and exists (
-              select 1 from public.exams e
-              where e.id = a.exam_id and e.org_id = public.my_org_id()
-            )
           )
         )
     )
@@ -519,6 +503,53 @@ create policy "classes: member read"
     and exists (
       select 1 from public.class_members cm
       where cm.class_id = id and cm.user_id = auth.uid()
+    )
+  );
+
+-- ── 12. RLS: update attempts & answers policies ─────────────
+drop policy if exists "attempts: student read own or teacher read" on public.exam_attempts;
+
+create policy "attempts: student read own or teacher read"
+  on public.exam_attempts for select
+  using (
+    student_id = auth.uid()
+    or exists (
+      select 1 from public.exams e
+      where e.id = exam_id and e.teacher_id = auth.uid()
+    )
+    or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role = 'admin'
+      and exists (
+        select 1 from public.exams e
+        where e.id = exam_id and e.org_id = public.my_org_id()
+      )
+    )
+  );
+
+drop policy if exists "answers: read" on public.attempt_answers;
+
+create policy "answers: read"
+  on public.attempt_answers for select
+  using (
+    exists (
+      select 1 from public.exam_attempts a
+      where a.id = attempt_id
+        and (
+          a.student_id = auth.uid()
+          or exists (
+            select 1 from public.exams e
+            where e.id = a.exam_id and e.teacher_id = auth.uid()
+          )
+          or exists (
+            select 1 from public.profiles p
+            where p.id = auth.uid() and p.role = 'admin'
+            and exists (
+              select 1 from public.exams e
+              where e.id = a.exam_id and e.org_id = public.my_org_id()
+            )
+          )
+        )
     )
   );
 
