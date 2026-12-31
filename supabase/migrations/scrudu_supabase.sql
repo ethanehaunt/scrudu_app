@@ -521,3 +521,141 @@ create policy "classes: member read"
       where cm.class_id = id and cm.user_id = auth.uid()
     )
   );
+
+-- ============================================================
+-- Phase 9 — Super Admin Role
+-- ============================================================
+
+-- ── 1. Add super_admin to the enum ──────────────────────────
+alter type user_role add value 'super_admin';
+
+-- ── 2. Helper: check if current user is super_admin ─────────
+-- SECURITY DEFINER bypasses RLS — avoids infinite recursion
+-- when profiles policies need to check the caller's role.
+create or replace function public.is_super_admin()
+returns boolean language sql stable security definer as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'super_admin'
+  )
+$$;
+
+-- ── 3. Update handle_new_user: skip org creation for super_admin ──
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_org_id  uuid;
+  v_role    user_role;
+  v_code    text;
+begin
+  v_role := coalesce(
+    (new.raw_user_meta_data->>'role')::user_role,
+    'student'
+  );
+
+  if v_role = 'super_admin' then
+    v_org_id := null;
+
+  elsif v_role = 'admin' then
+    insert into public.organisations (name, join_code)
+    values (
+      coalesce(
+        new.raw_user_meta_data->>'org_name',
+        split_part(new.email, '@', 2)
+      ),
+      upper(substring(gen_random_uuid()::text, 1, 8))
+    )
+    returning id into v_org_id;
+
+  elsif new.raw_user_meta_data->>'org_id' is not null then
+    v_org_id := (new.raw_user_meta_data->>'org_id')::uuid;
+
+  elsif new.raw_user_meta_data->>'join_code' is not null then
+    v_code := upper(trim(new.raw_user_meta_data->>'join_code'));
+    select id into v_org_id from public.organisations where join_code = v_code;
+
+  end if;
+
+  insert into public.profiles (id, name, email, role, org_id)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    new.email,
+    v_role,
+    v_org_id
+  );
+  return new;
+end;
+$$;
+
+-- ── 4. RLS: super_admin cross-org read access ───────────────
+
+-- organisations: super_admin can read all orgs
+create policy "orgs: super_admin read all"
+  on public.organisations for select
+  using (public.is_super_admin());
+
+-- organisations: super_admin can insert new orgs
+create policy "orgs: super_admin insert"
+  on public.organisations for insert
+  with check (public.is_super_admin());
+
+-- profiles: super_admin can read all profiles
+drop policy if exists "profiles: read same org" on public.profiles;
+
+create policy "profiles: read same org or super_admin"
+  on public.profiles for select
+  using (
+    org_id = public.my_org_id()
+    or id = auth.uid()
+    or public.is_super_admin()
+  );
+
+-- exams: super_admin can read all exams
+drop policy if exists "exams: read published or own" on public.exams;
+
+create policy "exams: read published or own or super_admin"
+  on public.exams for select
+  using (
+    (status = 'published' and org_id = public.my_org_id())
+    or teacher_id = auth.uid()
+    or (
+      org_id = public.my_org_id()
+      and exists (
+        select 1 from public.profiles p
+        where p.id = auth.uid() and p.role = 'admin'
+      )
+    )
+    or public.is_super_admin()
+  );
+
+-- exam_attempts: super_admin can read all attempts
+drop policy if exists "attempts: student read own or teacher read" on public.exam_attempts;
+
+create policy "attempts: student read own or teacher read or super_admin"
+  on public.exam_attempts for select
+  using (
+    student_id = auth.uid()
+    or exists (
+      select 1 from public.exams e
+      where e.id = exam_id and e.teacher_id = auth.uid()
+    )
+    or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role = 'admin'
+      and exists (
+        select 1 from public.exams e
+        where e.id = exam_id and e.org_id = public.my_org_id()
+      )
+    )
+    or public.is_super_admin()
+  );
+
+-- ── 5. cleanup_orphan_orgs RPC ──────────────────────────────
+create or replace function public.cleanup_orphan_orgs()
+returns void language sql security definer as $$
+  delete from public.organisations
+  where id not in (
+    select distinct org_id from public.profiles where org_id is not null
+  );
+$$;

@@ -48,7 +48,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         final profile = ProfileModel.fromJson(data);
         ref.read(currentUserProvider.notifier).state = profile;
         if (mounted) {
-          if (profile.role == UserRole.admin) {
+          if (profile.role == UserRole.superAdmin) {
+            context.go(AppRoutes.superAdminDashboard);
+          } else if (profile.role == UserRole.admin) {
             context.go(AppRoutes.adminDashboard);
           } else if (profile.role == UserRole.teacher) {
             context.go(AppRoutes.teacherDashboard);

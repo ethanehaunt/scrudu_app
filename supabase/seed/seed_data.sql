@@ -17,9 +17,9 @@ delete from public.questions where exam_id in ('44444444-4444-4444-4444-44444444
 delete from public.exams where id in ('44444444-4444-4444-4444-444444444444','55555555-5555-5555-5555-555555555555','66666666-6666-6666-6666-666666666666');
 delete from public.class_members where class_id in ('22222222-2222-2222-2222-222222222222','33333333-3333-3333-3333-333333333333');
 delete from public.classes where id in ('22222222-2222-2222-2222-222222222222','33333333-3333-3333-3333-333333333333');
-delete from public.profiles where id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd');
-delete from auth.identities where user_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd');
-delete from auth.users where id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd');
+delete from public.profiles where id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd','eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee');
+delete from auth.identities where user_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd','eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee');
+delete from auth.users where id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd','eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee');
 delete from public.organisations where id = '11111111-1111-1111-1111-111111111111';
 
 -- ── 1. Organisation (must exist before users so trigger can resolve join_code) ──
@@ -82,6 +82,18 @@ insert into auth.users (
     '{"provider":"email","providers":["email"]}',
     '{"name":"Priya Patel","role":"student","join_code":"SCRUDU01"}',
     false, '', '', '', ''
+  ),
+  -- Super Admin (platform-level, no org)
+  (
+    'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated',
+    'superadmin@scrudu.test',
+    crypt('Test@1234', gen_salt('bf')),
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Platform Super Admin","role":"super_admin"}',
+    false, '', '', '', ''
   );
 
 -- ── 3. Auth identities (required for email/password login) ──
@@ -115,6 +127,13 @@ insert into auth.identities (
     'dddddddd-dddd-dddd-dddd-dddddddddddd',
     '{"sub":"dddddddd-dddd-dddd-dddd-dddddddddddd","email":"student2@scrudu.test","email_verified":true}',
     'email', 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    now(), now(), now()
+  ),
+  (
+    gen_random_uuid(),
+    'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+    '{"sub":"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee","email":"superadmin@scrudu.test","email_verified":true}',
+    'email', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
     now(), now(), now()
   );
 
@@ -389,12 +408,13 @@ insert into public.attempt_answers (attempt_id, question_id, selected_option_id,
 
 -- ============================================================
 -- Done! You now have:
---   1 org     : Scrúdú Demo School (join code: SCRUDU01)
---   1 admin   : admin@scrudu.test     / Test@1234
---   1 teacher : teacher@scrudu.test   / Test@1234
---   2 students: student1@scrudu.test  / Test@1234
---               student2@scrudu.test  / Test@1234
---   2 classes : Class 10-A, Class 12-B
---   3 exams   : 1 published, 1 draft, 1 closed
---   3 attempts: 2 on math (Rahul 80%, Priya 60%), 1 on English (Rahul 75%)
+--   1 org        : Scrúdú Demo School (join code: SCRUDU01)
+--   1 super_admin: superadmin@scrudu.test / Test@1234
+--   1 admin      : admin@scrudu.test      / Test@1234
+--   1 teacher    : teacher@scrudu.test    / Test@1234
+--   2 students   : student1@scrudu.test   / Test@1234
+--                   student2@scrudu.test   / Test@1234
+--   2 classes    : Class 10-A, Class 12-B
+--   3 exams      : 1 published, 1 draft, 1 closed
+--   3 attempts   : 2 on math (Rahul 80%, Priya 60%), 1 on English (Rahul 75%)
 -- ============================================================

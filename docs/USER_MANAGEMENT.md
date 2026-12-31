@@ -2,21 +2,69 @@
 
 ## Overview
 
-Scrudu has three roles — **Admin**, **Teacher**, and **Student** — each tied to an **Organisation**.
+Scrudu has four roles — **Super Admin**, **Admin**, **Teacher**, and **Student**.
 
+- **Super Admin** is a single platform-level user (no org) who can view all orgs and create new ones
 - **Signup screen** is for **students only** (no role selector in UI)
 - **Teachers** are added by an admin via the **Invite Teacher** flow
-- **Admins** are created directly in the **database** (Supabase SQL Editor)
+- **Admins** are created by the **Super Admin** via the Create Organisation screen, or directly in the **database** (Supabase SQL Editor)
 
 The `handle_new_user` database trigger automatically creates profiles and wires org membership.
 
 ---
 
-## 1. Create an Admin (new Organisation)
+## 1. Super Admin (Platform Level)
 
-Admins can only be created via the Supabase SQL Editor — there is no admin signup in the app.
+The super admin is a single user who manages all organisations from the app. There is no org assignment for this role.
 
-### Via Supabase SQL Editor
+### Via Supabase SQL Editor (one-time setup)
+
+```sql
+insert into auth.users (
+  id, instance_id, email,
+  encrypted_password, email_confirmed_at,
+  raw_user_meta_data,
+  aud, role,
+  confirmation_token, recovery_token,
+  email_change_token_new, email_change
+) values (
+  gen_random_uuid(),
+  '00000000-0000-0000-0000-000000000000',
+  'superadmin@yourdomain.com',
+  crypt('YourSecurePassword', gen_salt('bf')),
+  now(),
+  '{"name": "Platform Admin", "role": "super_admin"}'::jsonb,
+  'authenticated', 'authenticated',
+  '', '', '', ''
+);
+```
+
+The trigger creates a profile with `role = super_admin` and `org_id = NULL`.
+
+### What Super Admin Can Do
+
+- **Dashboard**: View all organisations with member counts (admins, teachers, students)
+- **Org Detail**: Drill into any org to see teachers (with exam counts), students (with attempt counts), and admins
+- **Create Organisation**: Create a new org + its first admin user. The admin receives a temporary password and must change it on first login. This calls the `create-admin` Edge Function.
+
+---
+
+## 2. Create an Admin (new Organisation)
+
+Admins are created by the Super Admin from the app, or via the Supabase SQL Editor.
+
+### Option A: Super Admin Creates via the App (recommended)
+
+1. Log in as **Super Admin**
+2. Go to **Create Org** tab
+3. Enter org name, admin name, admin email, and a temporary password
+4. Submit
+
+This creates the org row and invokes the `create-admin` Edge Function, which creates the admin user via `auth.admin.createUser()`, fixes the org assignment, and sets `must_change_password = true`.
+
+> **Deploy:** `supabase functions deploy create-admin`
+
+### Option B: Via Supabase SQL Editor
 
 ```sql
 insert into auth.users (
@@ -49,7 +97,7 @@ The admin logs in and can find the org's **join code** in the Organisation / Set
 
 ---
 
-## 2. Add a Teacher
+## 3. Add a Teacher
 
 Teachers cannot sign up themselves. An admin must invite them.
 
@@ -105,7 +153,7 @@ select id, name, join_code from public.organisations;
 
 ---
 
-## 3. Add a Student
+## 4. Add a Student
 
 Students sign up through the app using the organisation's **join code**.
 
@@ -171,6 +219,7 @@ The `handle_new_user` trigger (`public.handle_new_user()`) runs on every `auth.u
 
 | Role | Metadata | Trigger Behaviour |
 |------|----------|-------------------|
+| `super_admin` | `role: "super_admin"` | Creates profile with **no org** (`org_id = NULL`) |
 | `admin` | `role: "admin"` | Creates a **new org** (name from `org_name` or email domain), generates a join code |
 | `teacher` | `role: "teacher"`, `org_id: "<uuid>"` | Joins the **specified org** directly |
 | `student` | `role: "student"`, `join_code: "CODE"` | Looks up org by **join code** and joins it |
@@ -194,6 +243,7 @@ Setting them to NULL causes a GoTrue 500 error on login.
 
 | Role | Email | Password |
 |------|-------|----------|
+| Super Admin | `superadmin@scrudu.test` | `Test@1234` |
 | Admin | `admin@scrudu.test` | `Test@1234` |
 | Teacher | `teacher@scrudu.test` | `Test@1234` |
 | Student 1 | `student1@scrudu.test` | `Test@1234` |

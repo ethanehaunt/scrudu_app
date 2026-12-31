@@ -51,6 +51,13 @@ import '../../features/admin/screens/admin_class_detail_screen.dart';
 import '../../features/admin/screens/admin_profile_screen.dart';
 import '../../features/admin/screens/admin_org_screen.dart';
 
+// ── Super Admin ──────────────────────────────────────────────────────────
+import '../../features/super_admin/screens/super_admin_dashboard_screen.dart';
+import '../../features/super_admin/screens/super_admin_orgs_list_screen.dart';
+import '../../features/super_admin/screens/super_admin_org_detail_screen.dart';
+import '../../features/super_admin/screens/super_admin_create_org_screen.dart';
+import '../../features/super_admin/screens/super_admin_profile_screen.dart';
+
 // Route name constants
 class AppRoutes {
   static const splash = '/splash';
@@ -81,6 +88,14 @@ class AppRoutes {
 
   static const changePassword = '/change-password';
   static const verifyEmail = '/verify-email';
+
+  static const superAdminDashboard = '/super-admin-dashboard';
+  static const superAdminOrgsList = '/super-admin-orgs';
+  static const superAdminCreateOrg = '/super-admin-create-org';
+  static const superAdminProfile = '/super-admin-profile';
+  static const superAdminOrgDetail = '/super-admin-org/:id';
+
+  static String superAdminOrgDetailPath(String id) => '/super-admin-org/$id';
 
   static const adminDashboard = '/admin-dashboard';
   static const adminTeachers = '/admin-teachers';
@@ -154,6 +169,7 @@ GoRouter buildAppRouter(Ref ref) {
         final user = ref.read(currentUserProvider);
         // Profile not loaded yet — let splash handle navigation
         if (user.id.isEmpty) return AppRoutes.splash;
+        if (user.role == UserRole.superAdmin) return AppRoutes.superAdminDashboard;
         if (user.role == UserRole.admin) return AppRoutes.adminDashboard;
         return user.role == UserRole.teacher
             ? AppRoutes.teacherDashboard
@@ -166,6 +182,10 @@ GoRouter buildAppRouter(Ref ref) {
       final user = ref.read(currentUserProvider);
       if (user.id.isEmpty) return AppRoutes.splash;
 
+      // Super admin can only access super-admin routes.
+      if (user.role == UserRole.superAdmin && !loc.startsWith('/super-admin') && loc != AppRoutes.changePassword) {
+        return AppRoutes.superAdminDashboard;
+      }
       // Admin can only access admin routes.
       if (user.role == UserRole.admin && !loc.startsWith('/admin') && loc != AppRoutes.changePassword) {
         return AppRoutes.adminDashboard;
@@ -336,6 +356,36 @@ GoRouter buildAppRouter(Ref ref) {
         path: AppRoutes.verifyEmail,
         pageBuilder: (ctx, state) =>
             _fade(state, const OtpVerificationScreen()),
+      ),
+
+      // ── Super Admin ──────────────────────────────────────────────────
+      GoRoute(
+        path: AppRoutes.superAdminDashboard,
+        pageBuilder: (ctx, state) =>
+            _fade(state, const SuperAdminDashboardScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.superAdminOrgsList,
+        pageBuilder: (ctx, state) =>
+            _fade(state, const SuperAdminOrgsListScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.superAdminCreateOrg,
+        pageBuilder: (ctx, state) =>
+            _fade(state, const SuperAdminCreateOrgScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.superAdminProfile,
+        pageBuilder: (ctx, state) =>
+            _fade(state, const SuperAdminProfileScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.superAdminOrgDetail,
+        pageBuilder: (ctx, state) => _fade(
+            state,
+            SuperAdminOrgDetailScreen(
+                orgId: state.pathParameters['id']!,
+                from: state.uri.queryParameters['from'] ?? 'dashboard')),
       ),
 
       // ── Admin ─────────────────────────────────────────────────────────

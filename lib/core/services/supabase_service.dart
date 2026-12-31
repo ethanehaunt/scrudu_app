@@ -614,6 +614,95 @@ class SupabaseService {
       return OrganisationModel.fromJson(data);
     });
   }
+
+  // ── Super Admin ─────────────────────────────────────────────────────────
+
+  Future<List<OrganisationModel>> fetchAllOrgs() async {
+    return AppLogger.timed(LogTag.db, 'SELECT all organisations', () async {
+      final data = await _client
+          .from('organisations')
+          .select()
+          .order('created_at', ascending: false);
+      final orgs = (data as List)
+          .map((j) => OrganisationModel.fromJson(j as Map<String, dynamic>))
+          .toList();
+      AppLogger.db('fetchAllOrgs', '${orgs.length} rows');
+      return orgs;
+    });
+  }
+
+  Future<List<ProfileModel>> fetchProfilesByOrg(String orgId) async {
+    return AppLogger.timed(LogTag.db, 'SELECT profiles org=$orgId', () async {
+      final data = await _client
+          .from('profiles')
+          .select()
+          .eq('org_id', orgId)
+          .order('role')
+          .order('name');
+      return (data as List)
+          .map((j) => ProfileModel.fromJson(j as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  Future<List<ExamModel>> fetchExamsByOrg(String orgId) async {
+    return AppLogger.timed(LogTag.db, 'SELECT exams org=$orgId', () async {
+      final data = await _client
+          .from('exams')
+          .select('*, questions(*, question_options(*))')
+          .eq('org_id', orgId)
+          .order('created_at', ascending: false);
+      return (data as List)
+          .map((j) => ExamModel.fromJson(j as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  Future<List<ExamAttemptModel>> fetchAttemptsByOrg(String orgId) async {
+    return AppLogger.timed(LogTag.db, 'SELECT attempts org=$orgId', () async {
+      final data = await _client
+          .from('exam_attempts')
+          .select('*, attempt_answers(*), exams!inner(org_id)')
+          .eq('exams.org_id', orgId)
+          .order('started_at', ascending: false);
+      return (data as List)
+          .map((a) => ExamAttemptModel.fromJson(
+              _normalizeAttempt(a as Map<String, dynamic>)))
+          .toList();
+    });
+  }
+
+  Future<OrganisationModel> createOrg({
+    required String orgName,
+    required String adminName,
+    required String adminEmail,
+    required String adminPassword,
+  }) async {
+    return AppLogger.timed(LogTag.db, 'INSERT org + admin "$orgName"', () async {
+      final orgData = await _client.from('organisations').insert({
+        'name': orgName,
+        'join_code': orgName.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase().padRight(8, '0').substring(0, 8),
+      }).select().single();
+      final org = OrganisationModel.fromJson(orgData);
+
+      final response = await _client.functions.invoke(
+        'create-admin',
+        body: {
+          'name': adminName,
+          'email': adminEmail,
+          'password': adminPassword,
+          'org_id': org.id,
+        },
+      );
+      if (response.status != 200) {
+        final msg = (response.data as Map<String, dynamic>?)?['error'] ?? 'Failed to create admin';
+        throw Exception(msg);
+      }
+
+      AppLogger.db('createOrg', 'org=${org.id}, admin=$adminEmail');
+      return org;
+    });
+  }
 }
 
 final supabaseServiceProvider = Provider<SupabaseService>(

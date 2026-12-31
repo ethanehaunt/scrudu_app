@@ -274,6 +274,31 @@ final studentProfilesProvider = Provider<List<ProfileModel>>((ref) {
       [];
 });
 
+// ── Super Admin (cross-org) ──────────────────────────────────────────────
+
+final allOrgsProvider = FutureProvider<List<OrganisationModel>>((ref) async {
+  return ref.read(supabaseServiceProvider).fetchAllOrgs();
+});
+
+final allOrgsListProvider = Provider<List<OrganisationModel>>(
+  (ref) => ref.watch(allOrgsProvider).value ?? [],
+);
+
+final orgProfilesProvider =
+    FutureProvider.family<List<ProfileModel>, String>((ref, orgId) async {
+  return ref.read(supabaseServiceProvider).fetchProfilesByOrg(orgId);
+});
+
+final orgExamsProvider =
+    FutureProvider.family<List<ExamModel>, String>((ref, orgId) async {
+  return ref.read(supabaseServiceProvider).fetchExamsByOrg(orgId);
+});
+
+final orgAttemptsProvider =
+    FutureProvider.family<List<ExamAttemptModel>, String>((ref, orgId) async {
+  return ref.read(supabaseServiceProvider).fetchAttemptsByOrg(orgId);
+});
+
 // ── Connectivity ───────────────────────────────────────────────────────────
 
 final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) {

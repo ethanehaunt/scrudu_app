@@ -1,4 +1,4 @@
-enum UserRole { student, teacher, admin }
+enum UserRole { student, teacher, admin, superAdmin }
 
 class ProfileModel {
   final String id;
@@ -43,11 +43,13 @@ class ProfileModel {
         id: json['id'] as String,
         name: (json['name'] as String?) ?? '',
         email: (json['email'] as String?) ?? '',
-        role: json['role'] == 'admin'
-            ? UserRole.admin
-            : json['role'] == 'teacher'
-                ? UserRole.teacher
-                : UserRole.student,
+        role: json['role'] == 'super_admin'
+            ? UserRole.superAdmin
+            : json['role'] == 'admin'
+                ? UserRole.admin
+                : json['role'] == 'teacher'
+                    ? UserRole.teacher
+                    : UserRole.student,
         avatarUrl: json['avatar_url'] as String?,
         createdAt: json['created_at'] != null
             ? DateTime.parse(json['created_at'] as String)
@@ -61,7 +63,7 @@ class ProfileModel {
         'id': id,
         'name': name,
         'email': email,
-        'role': role.name,
+        'role': role == UserRole.superAdmin ? 'super_admin' : role.name,
         'avatar_url': avatarUrl,
         'created_at': createdAt.toIso8601String(),
         'theme_mode': themeMode,
