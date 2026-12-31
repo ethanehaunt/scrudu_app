@@ -1,0 +1,24 @@
+supabase/seed/reset_all.sql
+  s_6d1ea3c2fbd18f::t_6a3f0cc0e66769 29-38
+  s_6d1ea3c2fbd18f::t_1c34724ee6f05a 8,11
+  s_6d1ea3c2fbd18f::t_c2b07e14313ed3 22-28
+  s_6d1ea3c2fbd18f::t_50064211339671 1-7,9-10,12-21,39-45
+supabase/migrations/scrudu_supabase.sql
+  s_6d1ea3c2fbd18f::t_f5cd3e07281b95 509-555
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a62a4ab5e792c48809263a582ecffc3b0b2242aa",
+  "prompts": {},
+  "sessions": {
+    "s_6d1ea3c2fbd18f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "68b8c614-70b3-4559-a2df-862c3d1bb928",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
