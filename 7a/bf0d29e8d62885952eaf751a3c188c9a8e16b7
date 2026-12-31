@@ -1,0 +1,35 @@
+lib/features/auth/providers/auth_providers.dart
+  s_2a0647656ba272::t_2dd67a2c7023da 106-107
+  s_2a0647656ba272::t_bbd1b2e467a47b 139
+supabase/functions/invite-teacher/index.ts
+  s_6d1ea3c2fbd18f::t_c27f22fc3e4a35 2,7-8,10-15,17-20,22-25,27-30,32-37,39-53
+docs/USER_MANAGEMENT.md
+  s_2a0647656ba272::t_d6e7ad86f49d3c 1-4,6,10,12,14,16,18-40,45-47,49-53,55,57-64,67,70,74-77,79-97,99-109,111,114-115,118,120,122-141,150,165-202
+  s_6d1ea3c2fbd18f::t_cbcd2d9cbe8344 65-66,69,71-73
+  s_6d1ea3c2fbd18f::t_147cca6973d911 147,149,151-164
+  s_2a0647656ba272::t_3dbb182f479251 5,7-9,11,13,15,17,41-44,48,54,56,68,78,98,110,112-113,116-117,119,121,142-146,148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7abf0d29e8d62885952eaf751a3c188c9a8e16b7",
+  "prompts": {},
+  "sessions": {
+    "s_2a0647656ba272": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "22ac9d5c-af95-4d92-94d1-fe6d60a71c43",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    },
+    "s_6d1ea3c2fbd18f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "68b8c614-70b3-4559-a2df-862c3d1bb928",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
