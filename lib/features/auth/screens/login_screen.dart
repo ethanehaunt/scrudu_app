@@ -246,6 +246,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  Text(
+                    'v1.0.2',
+                    style: context.ts.labelSmall
+                        .copyWith(color: context.colors.textSecondary),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),

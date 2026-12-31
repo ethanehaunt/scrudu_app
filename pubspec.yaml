@@ -2,7 +2,7 @@ name: scrudu
 description: "An AI-powered online examination platform for students and teachers."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.2+2
 
 environment:
   sdk: ^3.11.5
