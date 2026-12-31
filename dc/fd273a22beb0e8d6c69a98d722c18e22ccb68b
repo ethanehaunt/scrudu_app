@@ -1,0 +1,19 @@
+docs/DESKTOP_BUILD.md
+  s_6d1ea3c2fbd18f::t_dfe8211967a24e 1-256
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dcfd273a22beb0e8d6c69a98d722c18e22ccb68b",
+  "prompts": {},
+  "sessions": {
+    "s_6d1ea3c2fbd18f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "68b8c614-70b3-4559-a2df-862c3d1bb928",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
