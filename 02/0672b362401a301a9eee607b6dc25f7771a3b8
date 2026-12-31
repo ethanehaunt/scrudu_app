@@ -1,0 +1,33 @@
+lib/core/providers/app_providers.dart
+  s_2a0647656ba272::t_dd79640fee5756 247-256
+lib/core/services/supabase_service.dart
+  s_2a0647656ba272::t_622967306b4897 304-318
+supabase/seed/seed_data.sql
+  s_2a0647656ba272::t_ea74da84ed0f73 4,12-23
+  s_2a0647656ba272::t_08f47d44c5b5f0 121-140
+  s_2a0647656ba272::t_bc63c989f95423 24
+supabase/migrations/scrudu_supabase.sql
+  s_2a0647656ba272::t_622b4e5d910416 197-204
+  s_2a0647656ba272::t_37d37cde92c0b1 228-235
+  s_2a0647656ba272::t_500bcccb508d24 484-490
+lib/features/admin/screens/admin_dashboard_screen.dart
+  s_2a0647656ba272::t_169bfa3c40bf37 16
+lib/shared/models/profile_model.dart
+  s_2a0647656ba272::t_669c3ccd1a75b5 44-45,52-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "020672b362401a301a9eee607b6dc25f7771a3b8",
+  "prompts": {},
+  "sessions": {
+    "s_2a0647656ba272": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "22ac9d5c-af95-4d92-94d1-fe6d60a71c43",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
