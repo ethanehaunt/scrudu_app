@@ -1,34 +1,54 @@
 // Supabase Edge Function — deploy via: supabase functions deploy invite-teacher
-// This function creates a teacher account and sends them a temp password by email.
+// Sends an invite email to a teacher so they can join the org and set their password.
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 serve(async (req) => {
-  const { name, email } = await req.json()
+  try {
+    const { name, email, org_id } = await req.json()
 
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-  )
+    if (!email || !org_id) {
+      return new Response(
+        JSON.stringify({ error: 'email and org_id are required' }),
+        { status: 400 },
+      )
+    }
 
-  // Generate a random temp password
-  const tempPassword = Math.random().toString(36).slice(-8) + 'A1!'
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    )
 
-  // Create auth user (email already confirmed, no OTP needed)
-  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-    email,
-    password: tempPassword,
-    email_confirm: true,
-    user_metadata: { name, role: 'teacher' },
-  })
-  if (authError) return new Response(JSON.stringify({ error: authError.message }), { status: 400 })
+    // inviteUserByEmail sends an invite link via Supabase's configured email provider.
+    // The teacher clicks the link → redirected to the app → sets their password.
+    // The handle_new_user trigger fires on INSERT and creates the profile with org_id.
+    const siteUrl = Deno.env.get('SITE_URL') || Deno.env.get('SUPABASE_URL')!.replace('.supabase.co', '.vercel.app')
 
-  // Update profile: set must_change_password = true
-  await supabase.from('profiles').update({ must_change_password: true }).eq('id', authData.user.id)
+    const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
+      data: { name, role: 'teacher', org_id },
+      redirectTo: `${siteUrl}/change-password`,
+    })
 
-  // In production, replace this with an actual email send via SMTP configured in Supabase Dashboard.
-  // For now we log the temp password so the admin can share it manually in dev.
-  console.log(`Temp password for ${email}: ${tempPassword}`)
+    if (error) {
+      return new Response(
+        JSON.stringify({ error: error.message }),
+        { status: 400 },
+      )
+    }
 
-  return new Response(JSON.stringify({ success: true }), { status: 200 })
+    // The trigger creates the profile; mark it for forced password change on first login.
+    if (data.user) {
+      await supabase
+        .from('profiles')
+        .update({ must_change_password: true })
+        .eq('id', data.user.id)
+    }
+
+    return new Response(JSON.stringify({ success: true }), { status: 200 })
+  } catch (err) {
+    return new Response(
+      JSON.stringify({ error: err.message || 'Internal error' }),
+      { status: 500 },
+    )
+  }
 })

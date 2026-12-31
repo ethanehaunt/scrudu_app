@@ -98,14 +98,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String name,
     required String email,
     required String password,
-    required UserRole role,
     String? joinCode,
     required BuildContext context,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      AppLogger.auth('signup attempt', '$email (${role.name})');
-      final meta = <String, dynamic>{'name': name, 'role': role.name};
+      AppLogger.auth('signup attempt', email);
+      final meta = <String, dynamic>{'name': name, 'role': 'student'};
       if (joinCode != null && joinCode.isNotEmpty) {
         meta['join_code'] = joinCode;
       }
@@ -137,9 +136,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       AppLogger.auth('signup success', '${profile.role.name} → ${profile.name}');
 
       if (!context.mounted) return;
-      context.go(role == UserRole.teacher
-          ? AppRoutes.teacherDashboard
-          : AppRoutes.studentDashboard);
+      context.go(AppRoutes.studentDashboard);
     } on AuthException catch (e) {
       AppLogger.error('signup failed', e);
       state = state.copyWith(isLoading: false, error: _friendlyAuthError(e.message));

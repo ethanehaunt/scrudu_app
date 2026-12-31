@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/theme.dart';
-import '../../../shared/models/profile_model.dart';
 import '../../../app/router/app_router.dart';
 import '../providers/auth_providers.dart';
 
@@ -79,7 +78,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           name: _nameCtrl.text.trim(),
           email: _emailCtrl.text.trim(),
           password: _passwordCtrl.text,
-          role: UserRole.student,
           joinCode: _joinCodeCtrl.text.trim().toUpperCase(),
           context: context,
         );
