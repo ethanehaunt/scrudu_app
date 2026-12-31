@@ -1,0 +1,23 @@
+pubspec.yaml
+  s_6d1ea3c2fbd18f::t_7e254f8bb0c1c8 5
+lib/features/auth/screens/login_screen.dart
+  s_6d1ea3c2fbd18f::t_2192a435ddc803 249-255
+android/gradle.properties
+  s_6d1ea3c2fbd18f::t_45108e3e03aac8 3-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "16ae939e4f02b2d6be433f7d9feb0b8be85375a4",
+  "prompts": {},
+  "sessions": {
+    "s_6d1ea3c2fbd18f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "68b8c614-70b3-4559-a2df-862c3d1bb928",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
