@@ -18,7 +18,8 @@ insert into public.organisations (id, name, join_code) values
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at,
-  raw_app_meta_data, raw_user_meta_data, is_sso_user
+  raw_app_meta_data, raw_user_meta_data, is_sso_user,
+  confirmation_token, recovery_token, email_change_token_new, email_change
 ) values
   -- Admin
   (
@@ -30,7 +31,7 @@ insert into auth.users (
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Demo Admin","role":"admin","join_code":"SCRUDU01"}',
-    false
+    false, '', '', '', ''
   ),
   -- Teacher
   (
@@ -42,7 +43,7 @@ insert into auth.users (
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Ms. Sarah Chen","role":"teacher","join_code":"SCRUDU01"}',
-    false
+    false, '', '', '', ''
   ),
   -- Student 1
   (
@@ -54,7 +55,7 @@ insert into auth.users (
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Rahul Sharma","role":"student","join_code":"SCRUDU01"}',
-    false
+    false, '', '', '', ''
   ),
   -- Student 2
   (
@@ -66,7 +67,7 @@ insert into auth.users (
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Priya Patel","role":"student","join_code":"SCRUDU01"}',
-    false
+    false, '', '', '', ''
   );
 
 -- ── 3. Auth identities (required for email/password login) ──
