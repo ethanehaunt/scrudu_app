@@ -194,6 +194,14 @@ create policy "attempts: student read own or teacher read"
       select 1 from public.exams e
       where e.id = exam_id and e.teacher_id = auth.uid()
     )
+    or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role = 'admin'
+      and exists (
+        select 1 from public.exams e
+        where e.id = exam_id and e.org_id = public.my_org_id()
+      )
+    )
   );
 
 create policy "attempts: student insert"
@@ -216,6 +224,14 @@ create policy "answers: read"
           or exists (
             select 1 from public.exams e
             where e.id = a.exam_id and e.teacher_id = auth.uid()
+          )
+          or exists (
+            select 1 from public.profiles p
+            where p.id = auth.uid() and p.role = 'admin'
+            and exists (
+              select 1 from public.exams e
+              where e.id = a.exam_id and e.org_id = public.my_org_id()
+            )
           )
         )
     )
@@ -465,6 +481,13 @@ create policy "exams: read published or own"
   using (
     (status = 'published' and org_id = public.my_org_id())
     or teacher_id = auth.uid()
+    or (
+      org_id = public.my_org_id()
+      and exists (
+        select 1 from public.profiles p
+        where p.id = auth.uid() and p.role = 'admin'
+      )
+    )
   );
 
 drop policy if exists "exams: teacher insert" on public.exams;

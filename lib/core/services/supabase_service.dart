@@ -301,6 +301,21 @@ class SupabaseService {
     });
   }
 
+  Future<List<ExamAttemptModel>> fetchAllAttempts() async {
+    return AppLogger.timed(LogTag.db, 'SELECT all attempts (admin)', () async {
+      final data = await _client
+          .from('exam_attempts')
+          .select('*, attempt_answers(*)')
+          .order('started_at', ascending: false);
+      final attempts = (data as List)
+          .map((a) => ExamAttemptModel.fromJson(
+              _normalizeAttempt(a as Map<String, dynamic>)))
+          .toList();
+      AppLogger.db('fetchAllAttempts', '${attempts.length} rows');
+      return attempts;
+    });
+  }
+
   Future<List<ExamAttemptModel>> fetchAttempts(String studentId) async {
     return AppLogger.timed(LogTag.db, 'SELECT attempts for student', () async {
       final data = await _client

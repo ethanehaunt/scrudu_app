@@ -244,6 +244,16 @@ final selectedAttemptProvider = Provider<ExamAttemptModel?>((ref) {
       .firstOrNull;
 });
 
+// ── Admin Attempts (admin use only — all attempts in org) ─────────────────
+
+final adminAttemptsProvider = FutureProvider<List<ExamAttemptModel>>((ref) async {
+  return ref.read(supabaseServiceProvider).fetchAllAttempts();
+});
+
+final adminAttemptsListProvider = Provider<List<ExamAttemptModel>>(
+  (ref) => ref.watch(adminAttemptsProvider).value ?? [],
+);
+
 // ── Admin Profiles (admin use only) ───────────────────────────────────────
 
 final allProfilesProvider = FutureProvider<List<ProfileModel>>((ref) async {

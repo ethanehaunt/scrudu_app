@@ -13,7 +13,7 @@ class AdminDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final exams = ref.watch(examsListProvider);
-    final attempts = ref.watch(studentAttemptsListProvider);
+    final attempts = ref.watch(adminAttemptsListProvider);
     final teachers = ref.watch(teacherProfilesProvider);
     final students = ref.watch(studentProfilesProvider);
 

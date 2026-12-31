@@ -41,15 +41,17 @@ class ProfileModel {
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) => ProfileModel(
         id: json['id'] as String,
-        name: json['name'] as String,
-        email: json['email'] as String,
+        name: (json['name'] as String?) ?? '',
+        email: (json['email'] as String?) ?? '',
         role: json['role'] == 'admin'
             ? UserRole.admin
             : json['role'] == 'teacher'
                 ? UserRole.teacher
                 : UserRole.student,
         avatarUrl: json['avatar_url'] as String?,
-        createdAt: DateTime.parse(json['created_at'] as String),
+        createdAt: json['created_at'] != null
+            ? DateTime.parse(json['created_at'] as String)
+            : DateTime(2024),
         themeMode: json['theme_mode'] as String? ?? 'light',
         mustChangePassword: json['must_change_password'] as bool? ?? false,
         orgId: json['org_id'] as String?,

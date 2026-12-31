@@ -1,12 +1,26 @@
 -- ============================================================
 -- Scrúdú — Seed Data for Testing
 -- Run AFTER scrudu_supabase.sql on a fresh Supabase project.
+-- Safe to re-run: cleans existing seed rows before inserting.
 -- Creates: 1 org, 4 users (admin/teacher/2 students),
 --          2 classes, 3 exams (published/draft/closed),
 --          questions with options, and 2 student attempts.
 --
 -- All passwords: Test@1234
 -- ============================================================
+
+-- ── 0. Clean up previous seed data (safe to run on empty DB) ──
+delete from public.attempt_answers where attempt_id in ('77777777-7777-7777-7777-777777777777','88888888-8888-8888-8888-888888888888','99999999-9999-9999-9999-999999999999');
+delete from public.exam_attempts where id in ('77777777-7777-7777-7777-777777777777','88888888-8888-8888-8888-888888888888','99999999-9999-9999-9999-999999999999');
+delete from public.question_options where question_id in (select id from public.questions where exam_id in ('44444444-4444-4444-4444-444444444444','55555555-5555-5555-5555-555555555555','66666666-6666-6666-6666-666666666666'));
+delete from public.questions where exam_id in ('44444444-4444-4444-4444-444444444444','55555555-5555-5555-5555-555555555555','66666666-6666-6666-6666-666666666666');
+delete from public.exams where id in ('44444444-4444-4444-4444-444444444444','55555555-5555-5555-5555-555555555555','66666666-6666-6666-6666-666666666666');
+delete from public.class_members where class_id in ('22222222-2222-2222-2222-222222222222','33333333-3333-3333-3333-333333333333');
+delete from public.classes where id in ('22222222-2222-2222-2222-222222222222','33333333-3333-3333-3333-333333333333');
+delete from public.profiles where id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd');
+delete from auth.identities where user_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd');
+delete from auth.users where id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','dddddddd-dddd-dddd-dddd-dddddddddddd');
+delete from public.organisations where id = '11111111-1111-1111-1111-111111111111';
 
 -- ── 1. Organisation (must exist before users so trigger can resolve join_code) ──
 insert into public.organisations (id, name, join_code) values
@@ -104,7 +118,26 @@ insert into auth.identities (
     now(), now(), now()
   );
 
--- ── 4. Disable org_id auto-set triggers (they call my_org_id() which
+-- ── 4. Fix org_id on all seed profiles ──────────────────────────
+-- The handle_new_user trigger creates a SEPARATE org for admin users,
+-- and uses join_code lookup for students (which may resolve correctly
+-- or not depending on timing). Force all seed users into the shared org
+-- and clean up any orphan orgs the trigger created.
+update public.profiles
+  set org_id = '11111111-1111-1111-1111-111111111111'
+  where id in (
+    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    'dddddddd-dddd-dddd-dddd-dddddddddddd'
+  );
+
+-- Remove orphan org created by trigger for admin user
+delete from public.organisations
+  where id != '11111111-1111-1111-1111-111111111111'
+    and id not in (select distinct org_id from public.profiles where org_id is not null);
+
+-- ── 5. Disable org_id auto-set triggers (they call my_org_id() which
 --       returns null in SQL Editor since there's no authenticated user) ──
 alter table public.classes disable trigger classes_set_org_id;
 alter table public.exams   disable trigger exams_set_org_id;
