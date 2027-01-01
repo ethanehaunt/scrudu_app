@@ -1,0 +1,19 @@
+android/app/src/main/AndroidManifest.xml
+  s_6d1ea3c2fbd18f::t_58fd3d858476da 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cdd378e0d70c8877b20e2b4fc44ee070d425e273",
+  "prompts": {},
+  "sessions": {
+    "s_6d1ea3c2fbd18f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "68b8c614-70b3-4559-a2df-862c3d1bb928",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "somen.das <somen.das@gupshup.io>"
+    }
+  }
+}
